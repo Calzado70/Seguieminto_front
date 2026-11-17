@@ -50,6 +50,94 @@ async function resolverProductoTerminada(codigo) {
 }
 
 /* =========================
+   SKU INFORMATIVO (TABLA sku_productos)
+   La columna SKU solo se muestra en las bodegas de produccion:
+   Corte Materiales (1), Montaje Proceso (2), Guarnecida Proceso (5),
+   Montaje Completo (21), Guarnecida Completo (23) y los talleres (7-19).
+   El SKU se consulta al backend (tabla sku_productos), no a un Excel.
+========================= */
+const BODEGAS_CON_SKU = [1, 2, 5, 21, 23];
+const SKU_NA = "NA";
+const SKU_LOTE = 200;
+
+const skuCache = new Map();
+let mostrarColumnaSku = false;
+
+function esTaller(idBodega) {
+  const id = Number(idBodega);
+  return id >= 7 && id <= 19;
+}
+
+function bodegaMuestraSku(idBodega) {
+  return BODEGAS_CON_SKU.includes(Number(idBodega)) || esTaller(idBodega);
+}
+
+function normalizarCodigoSku(codigo) {
+  return String(codigo || "")
+    .trim()
+    .toUpperCase();
+}
+
+function obtenerSku(codigo) {
+  return skuCache.get(normalizarCodigoSku(codigo)) || SKU_NA;
+}
+
+async function consultarSku(codigos) {
+  const lista = [...new Set(codigos.map(normalizarCodigoSku).filter(Boolean))];
+  const faltantes = lista.filter((codigo) => !skuCache.has(codigo));
+
+  for (let i = 0; i < faltantes.length; i += SKU_LOTE) {
+    const lote = faltantes.slice(i, i + SKU_LOTE);
+
+    try {
+      const respuesta = await apiFetch("/product/sku", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codigos: lote }),
+      });
+
+      const encontrados = respuesta?.skus || {};
+
+      lote.forEach((codigo) => {
+        skuCache.set(codigo, encontrados[codigo] || SKU_NA);
+      });
+    } catch (error) {
+      // Un fallo de red no debe romper la transferencia: se muestra NA
+      // y no se cachea, para reintentar en la proxima consulta.
+      console.error("No se pudo consultar el SKU:", error);
+    }
+  }
+
+  return Object.fromEntries(lista.map((codigo) => [codigo, obtenerSku(codigo)]));
+}
+
+function configurarColumnaSku() {
+  mostrarColumnaSku = bodegaMuestraSku(localStorage.getItem("bodega"));
+
+  const tabla = document.getElementById("tablaProductos");
+  if (tabla) {
+    tabla.classList.toggle("muestra-sku", mostrarColumnaSku);
+  }
+}
+
+async function cargarSkusDeLista() {
+  if (!mostrarColumnaSku) return;
+
+  const codigos = Object.values(productos).map((producto) => producto.codigo);
+  if (!codigos.length) return;
+
+  await consultarSku(codigos);
+
+  // Completar las filas que ya se habian renderizado (lista restaurada).
+  Object.keys(productos).forEach((clave) => {
+    productos[clave].sku = obtenerSku(productos[clave].codigo);
+    actualizarSkuFila(clave, productos[clave].sku);
+  });
+
+  guardarListaEnLocalStorage();
+}
+
+/* =========================
    PERSISTENCIA LOCAL
 ========================= */
 function guardarListaEnLocalStorage() {
@@ -94,12 +182,14 @@ function restaurarDatosFormulario() {
    INICIALIZACIÓN
 ========================= */
 document.addEventListener("DOMContentLoaded", () => {
+  configurarColumnaSku();
   inicializarApp();
   configurarEventos();
   cargarDatosUsuario();
   cargarBodegasUsuario();
   actualizarFecha();
   cargarCaracteristicas();
+  cargarSkusDeLista();
 });
 
 function inicializarApp() {
@@ -279,8 +369,11 @@ async function agregarProducto(codigo) {
   }
   const fecha = formatearFechaCompleta();
 
-  // Validar que no se exceda el stock disponible
-  const stockDisponible = await validarStockDisponible(codigoResuelto, cantidad);
+  // Validar stock y, en paralelo, resolver el SKU informativo (si aplica).
+  const [stockDisponible] = await Promise.all([
+    validarStockDisponible(codigoResuelto, cantidad),
+    mostrarColumnaSku ? consultarSku([codigoResuelto]) : Promise.resolve(),
+  ]);
 
   if (stockDisponible === null) {
     mostrarNotificacion(
@@ -316,6 +409,7 @@ async function agregarProducto(codigo) {
       fecha,
       cantidad,
       talla,
+      sku: obtenerSku(codigoResuelto),
       idBodegaDestino: bodegaDestinoSelect.value,
       codigoBarras: idBodegaOrigen === 25 ? codigo : "",
     };
@@ -412,6 +506,9 @@ function crearFilaProducto(clave, producto) {
 
   fila.classList.add(producto.tipoMovimiento.toLowerCase());
 
+  const sku = producto.sku || obtenerSku(producto.codigo);
+  const skuDesconocido = sku === SKU_NA;
+
   fila.innerHTML = `
         <td class="col-user" title="Usuario: ${escapeHtml(producto.usuario)}">
             <i class="fas fa-user" aria-hidden="true"></i>
@@ -429,6 +526,7 @@ function crearFilaProducto(clave, producto) {
         </td>
 
         <td><span class="badge">${escapeHtml(producto.codigo)}</span></td>
+        <td class="col-sku"><span class="badge ${skuDesconocido ? "badge-sku-na" : "badge-sku"}">${escapeHtml(sku)}</span></td>
         <td><span class="badge badge-primary">${escapeHtml(producto.talla)}</span></td>
         <td><span class="movement-type">${escapeHtml(producto.tipoMovimiento)}</span></td>
         <td>${escapeHtml(producto.caracteristicas)}</td>
@@ -472,6 +570,17 @@ function actualizarFilaProducto(clave, producto) {
       cantidadElement.textContent = formatearCantidad(producto.cantidad);
     }
   }
+}
+
+function actualizarSkuFila(clave, sku) {
+  const fila = document.querySelector(`tr[data-codigo="${clave}"]`);
+  const celda = fila?.querySelector(".col-sku .badge");
+  if (!celda) return;
+
+  const valor = sku || SKU_NA;
+  celda.textContent = valor;
+  celda.classList.toggle("badge-sku-na", valor === SKU_NA);
+  celda.classList.toggle("badge-sku", valor !== SKU_NA);
 }
 
 function eliminarProducto(codigo) {

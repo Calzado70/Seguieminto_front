@@ -160,6 +160,7 @@ function renderizarTabla() {
         row.innerHTML = `
             <td>${escapeHTML(producto.bodega)}</td>
             <td class="codigo-cell">${escapeHTML(codigo)}</td>
+            <td class="col-sku"><span class="badge-sku badge-sku-na" data-sku-codigo="${escapeHTML(codigo)}" title="Sin SKU registrado">NA</span></td>
             <td>${escapeHTML(producto.ultima_observacion || '-')}</td>
             <td class="talla-cell">${escapeHTML(talla)}</td>
             <td class="cantidad-cell ${getClaseStock(producto.cantidad_disponible)}">${producto.cantidad_disponible}</td>
@@ -169,6 +170,9 @@ function renderizarTabla() {
 
         tbody.appendChild(row);
     });
+
+    // Consulta el SKU de las filas visibles (MySQL, via /product/sku).
+    if (window.SKUHelper) SKUHelper.actualizarCeldas(tbody);
 }
 
 // ===============================

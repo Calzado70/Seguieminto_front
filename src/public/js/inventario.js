@@ -85,6 +85,7 @@ function mostrarPagina(pagina) {
         row.innerHTML = `
           <td>${escapeHtml(p.bodega)}</td>
           <td>${escapeHtml(p.codigo)}</td>
+          <td class="col-sku"><span class="badge-sku badge-sku-na" data-sku-codigo="${escapeHtml(p.codigo)}" title="Sin SKU registrado">NA</span></td>
           <td>${escapeHtml(p.ultima_observacion || '-')}</td>
           <td>${obtenerTallaDesdeCodigo(p.codigo)}</td>
           <td class="${getClaseStock(p.cantidad_disponible)}">${escapeHtml(p.cantidad_disponible)}</td>
@@ -95,6 +96,9 @@ function mostrarPagina(pagina) {
     });
 
     actualizarPaginador();
+
+    // Consulta el SKU de las filas visibles (MySQL, via /product/sku).
+    if (window.SKUHelper) SKUHelper.actualizarCeldas(tbody);
 }
 
 function actualizarPaginador() {
