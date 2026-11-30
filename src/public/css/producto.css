@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 /* ============================================================
    GESTIÓN DE MOVIMIENTOS — Diseño de transferencias
    ============================================================ */
@@ -718,6 +719,32 @@ select.form-control {
 .modern-table td.col-sku {
     width: 76px;
     text-align: center;
+}
+
+.modern-table .col-descripcion-sku {
+    display: none;
+    min-width: 180px;
+    max-width: 260px;
+    white-space: normal;
+    color: #000000;
+    font-size: 0.8rem;
+    line-height: 1.3;
+}
+
+.modern-table.muestra-sku .col-descripcion-sku {
+    display: table-cell;
+}
+
+.modern-table th.col-descripcion-sku {
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 500;
+    border: 0;
+}
+
+.modern-table td.col-descripcion-sku.desc-na {
+    color: #ffffff;
+    font-style: normal;
+    border: 0;
 }
 
 .badge-sku {

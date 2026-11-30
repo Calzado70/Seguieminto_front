@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 // Variables globales
 let currentPage = 1;
 const recordsPerPage = 5;
@@ -64,7 +65,8 @@ function setupEventListeners() {
     redirigir('productos');
 
 }
-function redirigir(selectId) {
+
+function redirigir(selectId) {
     const selectElement = document.getElementById(selectId);
     if (!selectElement) return;
     selectElement.addEventListener('change', function() {

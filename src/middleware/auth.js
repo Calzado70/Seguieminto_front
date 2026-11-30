@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 /**
  * Protección de rutas del frontend (Fase 3.3)
  *

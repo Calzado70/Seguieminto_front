@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 // ===============================
 // INVENTARIO INICIAL - JS FINAL
 // ===============================
@@ -61,17 +62,16 @@ function manejarLecturaCodigo() {
   if (lecturaEnProceso) return;
 
   const codigo = normalizarCodigo(codigoInput.value);
+  if (!codigo) return;
 
-  if (codigo.length < 13) return;
+  const lenObjetivo = 13;
+  if (codigo.length < lenObjetivo) return;
 
   lecturaEnProceso = true;
+  const codigoFinal = codigo.slice(0, lenObjetivo);
 
-  if (codigo.length !== 13) {
-    mostrarErrorCodigo('El código debe tener EXACTAMENTE 13 dígitos');
-    return;
-  }
   setTimeout(() => {
-    agregarProductoConCodigo(codigo);
+    agregarProductoConCodigo(codigoFinal);
   }, 50);
 }
 
@@ -109,30 +109,40 @@ async function validarCodigo(codigo) {
 // ===============================
 async function agregarProductoConCodigo(codigo) {
 
-  const validacion = await validarCodigo(codigo);
-
-if (!validacion.ok) {
-
-    mostrarErrorCodigo(
-        validacion.mensaje
-    );
-
-    return;
-}
-
   if (!usuarioSelect.value) return mostrarErrorCodigo('Selecciona una pareja');
   if (!conteoSelect.value) return mostrarErrorCodigo('Selecciona un conteo');
   if (!bodegaSelect.value) return mostrarErrorCodigo('Selecciona una zona');
+
+  const validacion = await validarCodigo(codigo);
+
+  let sku = 'N/A';
+  let referencia = 'N/A';
+
+  if (validacion && validacion.ok && validacion.producto) {
+    sku = validacion.producto.sku || 'N/A';
+    referencia = validacion.producto.referencia || 'N/A';
+  } else {
+    try {
+      const skuRes = await apiFetch('/product/sku', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigos: [codigo] })
+      });
+      const info = skuRes?.skus?.[codigo];
+      if (info) {
+        sku = info.sku && info.sku !== 'NA' ? info.sku : 'N/A';
+      }
+    } catch (_) {
+      // Sin SKU: se mantiene N/A
+    }
+  }
 
   const cantidad = parseFloat(cantidadInput.value) || 1;
   const pareja = usuarioSelect.options[usuarioSelect.selectedIndex].text;
   const conteo = conteoSelect.options[conteoSelect.selectedIndex].text;
   const bodega = bodegaSelect.options[bodegaSelect.selectedIndex].text;
-  const talla = codigo.slice(-2);
+  const talla = codigo.length >= 2 ? codigo.slice(-2) : '';
   const fecha = new Date().toLocaleDateString('es-CO');
-  console.log("VALIDACION:", validacion);
-  const sku = validacion.producto.sku;
-  const referencia = validacion.producto.referencia;
 
   const existente = productos.find(p =>
     p.codigo === codigo &&

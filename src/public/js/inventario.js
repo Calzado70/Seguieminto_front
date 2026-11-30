@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 let bodegasData = [];
 let inventarioCompleto = [];
 let inventarioFiltrado = [];
@@ -17,7 +18,8 @@ function obtenerTallaDesdeCodigo(codigo) {
 /* ==========================
    TOKEN
 ========================== */
-/* ==========================
+
+/* ==========================
    CONSULTAR INVENTARIO
 ========================== */
 

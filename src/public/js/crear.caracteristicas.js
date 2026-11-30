@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 // ===== NAVEGACIÓN =====
 function redirigir(selectId) {
   const selectElement = document.getElementById(selectId);

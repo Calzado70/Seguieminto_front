@@ -1,7 +1,9 @@
+/* Gian Carlos ADSO */
 // Variables globales
 let bodegaActual = {};
 
-// Verificar token al cargar// Cargar datos de la bodega
+// Verificar token al cargar
+// Cargar datos de la bodega
 async function cargarDatosBodega() {
     const token = localStorage.getItem('token');
     const urlParams = new URLSearchParams(window.location.search);

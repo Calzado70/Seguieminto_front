@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 /* ============================================================
  * ajustar.inventario.js — Toma física / Ajuste de inventario
  *

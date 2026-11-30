@@ -1,1 +1,6 @@
+# Gian Carlos ADSO
 node_modules
+
+# Firma local - no versionar hash de contrase?a
+/tools/firma/auth.json
+tools/firma/auth.json
