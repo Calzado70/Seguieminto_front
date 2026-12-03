@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 /* =========================
    VARIABLES GLOBALES
 ========================= */
@@ -51,13 +52,14 @@ async function resolverProductoTerminada(codigo) {
 
 /* =========================
    SKU INFORMATIVO (TABLA sku_productos)
-   La columna SKU solo se muestra en las bodegas de produccion:
+   La columna SKU/Descripcion solo se muestra en las bodegas de produccion:
    Corte Materiales (1), Montaje Proceso (2), Guarnecida Proceso (5),
    Montaje Completo (21), Guarnecida Completo (23) y los talleres (7-19).
-   El SKU se consulta al backend (tabla sku_productos), no a un Excel.
+   El SKU y la descripcion se consultan al backend (tabla sku_productos).
 ========================= */
 const BODEGAS_CON_SKU = [1, 2, 5, 21, 23];
 const SKU_NA = "NA";
+const DESC_NA = "N/A";
 const SKU_LOTE = 200;
 
 const skuCache = new Map();
@@ -78,8 +80,29 @@ function normalizarCodigoSku(codigo) {
     .toUpperCase();
 }
 
+function normalizarInfoSku(valor) {
+  if (valor && typeof valor === "object") {
+    return {
+      sku: String(valor.sku || SKU_NA).trim() || SKU_NA,
+      descripcion: String(valor.descripcion || DESC_NA).trim() || DESC_NA,
+    };
+  }
+  return {
+    sku: String(valor || SKU_NA).trim() || SKU_NA,
+    descripcion: DESC_NA,
+  };
+}
+
+function obtenerInfoSku(codigo) {
+  return skuCache.get(normalizarCodigoSku(codigo)) || { sku: SKU_NA, descripcion: DESC_NA };
+}
+
 function obtenerSku(codigo) {
-  return skuCache.get(normalizarCodigoSku(codigo)) || SKU_NA;
+  return obtenerInfoSku(codigo).sku;
+}
+
+function obtenerDescripcionSku(codigo) {
+  return obtenerInfoSku(codigo).descripcion;
 }
 
 async function consultarSku(codigos) {
@@ -99,16 +122,16 @@ async function consultarSku(codigos) {
       const encontrados = respuesta?.skus || {};
 
       lote.forEach((codigo) => {
-        skuCache.set(codigo, encontrados[codigo] || SKU_NA);
+        skuCache.set(codigo, normalizarInfoSku(encontrados[codigo]));
       });
     } catch (error) {
-      // Un fallo de red no debe romper la transferencia: se muestra NA
+      // Un fallo de red no debe romper la transferencia: se muestra NA/N-A
       // y no se cachea, para reintentar en la proxima consulta.
       console.error("No se pudo consultar el SKU:", error);
     }
   }
 
-  return Object.fromEntries(lista.map((codigo) => [codigo, obtenerSku(codigo)]));
+  return Object.fromEntries(lista.map((codigo) => [codigo, obtenerInfoSku(codigo)]));
 }
 
 function configurarColumnaSku() {
@@ -130,8 +153,10 @@ async function cargarSkusDeLista() {
 
   // Completar las filas que ya se habian renderizado (lista restaurada).
   Object.keys(productos).forEach((clave) => {
-    productos[clave].sku = obtenerSku(productos[clave].codigo);
-    actualizarSkuFila(clave, productos[clave].sku);
+    const info = obtenerInfoSku(productos[clave].codigo);
+    productos[clave].sku = info.sku;
+    productos[clave].descripcionSku = info.descripcion;
+    actualizarSkuFila(clave, info);
   });
 
   guardarListaEnLocalStorage();
@@ -399,6 +424,7 @@ async function agregarProducto(codigo) {
   } else {
     const talla = obtenerTallaDesdeCodigo(codigoResuelto);
 
+    const infoSku = obtenerInfoSku(codigoResuelto);
     productos[clave] = {
       codigo: codigoResuelto,
       usuario,
@@ -409,7 +435,8 @@ async function agregarProducto(codigo) {
       fecha,
       cantidad,
       talla,
-      sku: obtenerSku(codigoResuelto),
+      sku: infoSku.sku,
+      descripcionSku: infoSku.descripcion,
       idBodegaDestino: bodegaDestinoSelect.value,
       codigoBarras: idBodegaOrigen === 25 ? codigo : "",
     };
@@ -506,7 +533,9 @@ function crearFilaProducto(clave, producto) {
 
   fila.classList.add(producto.tipoMovimiento.toLowerCase());
 
-  const sku = producto.sku || obtenerSku(producto.codigo);
+  const infoSku = normalizarInfoSku({ sku: producto.sku, descripcion: producto.descripcionSku || obtenerDescripcionSku(producto.codigo) });
+  const sku = infoSku.sku;
+  const descripcionSku = infoSku.descripcion;
   const skuDesconocido = sku === SKU_NA;
 
   fila.innerHTML = `
@@ -528,6 +557,7 @@ function crearFilaProducto(clave, producto) {
         <td><span class="badge">${escapeHtml(producto.codigo)}</span></td>
         <td class="col-sku"><span class="badge ${skuDesconocido ? "badge-sku-na" : "badge-sku"}">${escapeHtml(sku)}</span></td>
         <td><span class="badge badge-primary">${escapeHtml(producto.talla)}</span></td>
+        <td class="col-descripcion-sku" title="${escapeHtml(descripcionSku)}">${escapeHtml(descripcionSku)}</td>
         <td><span class="movement-type">${escapeHtml(producto.tipoMovimiento)}</span></td>
         <td>${escapeHtml(producto.caracteristicas)}</td>
         <td>${escapeHtml(producto.fecha)}</td>
@@ -572,15 +602,22 @@ function actualizarFilaProducto(clave, producto) {
   }
 }
 
-function actualizarSkuFila(clave, sku) {
+function actualizarSkuFila(clave, infoSku) {
   const fila = document.querySelector(`tr[data-codigo="${clave}"]`);
-  const celda = fila?.querySelector(".col-sku .badge");
-  if (!celda) return;
-
-  const valor = sku || SKU_NA;
-  celda.textContent = valor;
-  celda.classList.toggle("badge-sku-na", valor === SKU_NA);
-  celda.classList.toggle("badge-sku", valor !== SKU_NA);
+  if (!fila) return;
+  const info = normalizarInfoSku(infoSku);
+  const celdaSku = fila.querySelector(".col-sku .badge");
+  if (celdaSku) {
+    celdaSku.textContent = info.sku;
+    celdaSku.classList.toggle("badge-sku-na", info.sku === SKU_NA);
+    celdaSku.classList.toggle("badge-sku", info.sku !== SKU_NA);
+  }
+  const celdaDesc = fila.querySelector(".col-descripcion-sku");
+  if (celdaDesc) {
+    celdaDesc.textContent = info.descripcion;
+    celdaDesc.title = info.descripcion;
+    celdaDesc.classList.toggle("desc-na", info.descripcion === DESC_NA);
+  }
 }
 
 function eliminarProducto(codigo) {

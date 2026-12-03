@@ -1,0 +1,15 @@
+/* Gian Carlos ADSO */
+/* Complementa inventario.inicial.css, que no se modifica. */
+.top-nav { display: flex; align-items: center; gap: 12px; order: 3; }
+.top-nav a { color: var(--accent); font-size: 14px; }
+.estado-zona { font-size: 13px; color: var(--text-2); }
+.estado-zona:empty { display: none; }
+.pendientes { margin: 0 22px 14px; padding: 10px 12px; border-radius: 8px; background: #fff4d6; font-size: 13px; color: #6b4a00; }
+.admin-card { margin-top: 20px; padding: 18px 22px; }
+.admin-card h3 { font-size: 14px; margin: 18px 0 6px; }
+.lista-admin { list-style: none; }
+.lista-admin li { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
+.lista-admin li span { flex: 1; }
+.lista-admin button { border: 0; background: none; cursor: pointer; padding: 4px 6px; }
+.btn-sec { margin-top: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); cursor: pointer; font: inherit; font-size: 13px; }
+@media (max-width: 900px) { .dashboard { grid-template-columns: 1fr; padding: 16px; } .form-card { position: static; } }

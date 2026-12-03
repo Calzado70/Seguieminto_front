@@ -1,8 +1,10 @@
+/* Gian Carlos ADSO */
 // Variables globales para paginación
 let historialCompleto = [];
 let paginaActual = 1;
 const registrosPorPagina = 10;
-function redirigir(selectId) {
+
+function redirigir(selectId) {
     const selectElement = document.getElementById(selectId);
     if (!selectElement) return;
     selectElement.addEventListener('change', function() {

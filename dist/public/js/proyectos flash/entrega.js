@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 let productos = [];
 
 // Referencias

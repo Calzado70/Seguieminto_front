@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 function redirigir(elementId) {
   const element = document.getElementById(elementId);
   

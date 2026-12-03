@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 // Variables globales
 let productoConsultado = null;
 function irAInventario() {

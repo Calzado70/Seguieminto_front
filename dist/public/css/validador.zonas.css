@@ -1,0 +1,19 @@
+/* Gian Carlos ADSO */
+/* Complementa importar.css. */
+.vz-fila { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.vz-fila label { display: flex; flex-direction: column; gap: .3rem; font-size: .9rem; }
+.vz-fila select { min-width: 14rem; padding: .55rem; border: 1px solid var(--border-color); border-radius: 8px; font: inherit; }
+.vz-estado { display: inline-block; padding: .35rem .8rem; border-radius: 99px; font-weight: 600; background: #e9ecef; }
+.vz-estado[data-e="Pendiente de validación"] { background: #dbe7ff; color: #173b8f; }
+.vz-estado[data-e="Con diferencias"] { background: #fde0e2; color: #8c1420; }
+.vz-estado[data-e="Pendiente de reconteo"] { background: #fff0cf; color: #6b4a00; }
+.vz-estado[data-e="Validado correctamente"] { background: #d6f2de; color: #12572a; }
+.vz-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; }
+.vz-resumen div { padding: .8rem; border: 1px solid var(--border-color); border-radius: 8px; }
+.vz-resumen strong { display: block; font-size: 1.6rem; }
+.vz-ok { padding: 1.5rem; text-align: center; border-radius: 8px; background: #d6f2de; color: #12572a; }
+.vz-ok h3 { font-size: 1.4rem; }
+.vz-tabla { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .9rem; }
+.vz-tabla th, .vz-tabla td { padding: .5rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+.vz-avisos { margin-top: .8rem; padding-left: 1.2rem; color: #6b4a00; font-size: .9rem; }
+.import-card button:disabled { opacity: .45; cursor: not-allowed; }

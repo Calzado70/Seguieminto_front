@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 let currentPage = 1;
 const recordsPerPage = 5;
 let allUsers = [];
@@ -23,7 +24,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     await Promise.all([cargarBodegas(), cargarUsuarios()]);
 });
 
-function redirigir(selectId) {
+
+function redirigir(selectId) {
     const selectElement = document.getElementById(selectId);
     if (!selectElement) return;
     selectElement.addEventListener('change', function() {

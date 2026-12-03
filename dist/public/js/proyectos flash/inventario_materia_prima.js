@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 // ===============================
 // INVENTARIO MATERIA PRIMA - FINAL
 // ===============================

@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 /* ============================================================
  * productos.js — Listado de la tabla `productos`
  *

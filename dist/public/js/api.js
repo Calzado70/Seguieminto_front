@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 /* ============================================================
  * api.js — Cliente HTTP único del frontend (Fase 4.1)
  *

@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 export const login = (req, res) => {
     res.render("views.login.ejs");
 }
@@ -104,3 +105,11 @@ export const materia  = (req, res) => {
 // export const producto_inyec = (req, res) => {
 //     res.render("views.producto.inyec.ejs");
 // }
+
+export const inventario_produccion = (req, res) => {
+    res.render("views.inventario.produccion.ejs");
+}
+
+export const validador_zonas = (req, res) => {
+    res.render("views.validador.zonas.ejs");
+}

@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 // Auditoría de cambios (Fase 4.3).
 // Paginación en el servidor: no se pide el total de filas entero, solo la
 // página actual y el recuento que devuelve `X-Total-Count`.

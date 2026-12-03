@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 document.addEventListener("DOMContentLoaded", function () {
   verificarTokenAlCargar();
 

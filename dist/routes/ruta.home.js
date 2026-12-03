@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 import { Router } from "express";
 import { crear_bodegas, 
     entrega, 
@@ -22,7 +23,9 @@ import { crear_bodegas,
     caracteristicas,
     consumoTerminadaCompleto,
     importacion,
-    productos
+    productos,
+    inventario_produccion,
+    validador_zonas
   } from "../controllers/home.controller.js";
 
 const rutaHome = Router();
@@ -64,6 +67,10 @@ rutaHome.get("/importar", importacion);
 
 //Lista de productos (tabla productos)
 rutaHome.get("/productos", productos);
+
+//Inventario Producción y validador por zonas
+rutaHome.get("/inventario-produccion", inventario_produccion);
+rutaHome.get("/validador-zonas", validador_zonas);
 
 
 rutaHome.get("/inventario", inventario_view);

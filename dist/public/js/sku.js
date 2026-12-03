@@ -1,3 +1,4 @@
+/* Gian Carlos ADSO */
 /* ============================================================
  * SKU INFORMATIVO COMPARTIDO (inventario)
  *
@@ -18,6 +19,7 @@
     "use strict";
 
     const SKU_NA = "NA";
+    const DESC_NA = "N/A";
     const LOTE = 200;
 
     const cache = new Map();
@@ -27,8 +29,25 @@
         return String(codigo || "").trim().toUpperCase();
     }
 
+    function normalizarInfo(valor) {
+        if (valor && typeof valor === "object") {
+            return {
+                sku: String(valor.sku || SKU_NA).trim() || SKU_NA,
+                descripcion: String(valor.descripcion || DESC_NA).trim() || DESC_NA,
+            };
+        }
+        return {
+            sku: String(valor || SKU_NA).trim() || SKU_NA,
+            descripcion: DESC_NA,
+        };
+    }
+
     function obtener(codigo) {
-        return cache.get(normalizar(codigo)) || SKU_NA;
+        return cache.get(normalizar(codigo)) || { sku: SKU_NA, descripcion: DESC_NA };
+    }
+
+    function obtenerSku(codigo) {
+        return obtener(codigo).sku;
     }
 
     async function consultar(codigos) {
@@ -48,7 +67,7 @@
                 const encontrados = respuesta?.skus || {};
 
                 lote.forEach((codigo) => {
-                    cache.set(codigo, encontrados[codigo] || SKU_NA);
+                    cache.set(codigo, normalizarInfo(encontrados[codigo]));
                 });
             } catch (error) {
                 // Si falla la consulta se muestra NA y no se guarda en cache,
@@ -77,17 +96,19 @@
         celdas.forEach((celda) => {
             if (!celda.isConnected) return;
 
-            const valor = obtener(celda.dataset.skuCodigo);
-            celda.textContent = valor;
-            celda.title = valor === SKU_NA ? "Sin SKU registrado" : `SKU ${valor}`;
-            celda.classList.toggle("badge-sku-na", valor === SKU_NA);
-            celda.classList.toggle("badge-sku", valor !== SKU_NA);
+            const info = obtener(celda.dataset.skuCodigo);
+            celda.textContent = info.sku;
+            celda.title = info.sku === SKU_NA ? "Sin SKU registrado" : `SKU ${info.sku}`;
+            celda.classList.toggle("badge-sku-na", info.sku === SKU_NA);
+            celda.classList.toggle("badge-sku", info.sku !== SKU_NA);
         });
     }
 
     window.SKUHelper = {
         NA: SKU_NA,
+        DESC_NA,
         obtener,
+        obtenerSku,
         consultar,
         actualizarCeldas,
     };
