@@ -1,0 +1,136 @@
+<%# Gian Carlos ADSO %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <%- include('partials/head', { title: 'Validador de Inventario por Zonas | Trost', css: ['/css/importar.css', '/css/validador.zonas.css'] }) %>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Barra de navegación -->
+    <nav class="app-navbar">
+      <div class="navbar-brand">
+        <img src="/img/Trost_blanco.png" alt="Logo" class="logo">
+        <span class="app-name">Gestión de Inventario</span>
+      </div>
+
+      <div class="navbar-actions">
+        <div class="dropdown">
+          <select class="dropdown-select" id="adminUsuario">
+            <option value="" selected disabled>Admin-usuario</option>
+            <option value="/usuario">Crear usuarios</option>
+          </select>
+          <i class="fas fa-chevron-down dropdown-icon"></i>
+        </div>
+
+        <div class="dropdown">
+          <select class="dropdown-select" id="bodegas">
+            <option value="" selected disabled>Bodegas</option>
+            <option value="/crear_bodega">Crear Bodegas</option>
+            <option value="/seguimiento">Seguimiento Bodega</option>
+            <option value="/ajustar-inventario">Ajuste de Inventario</option>
+          </select>
+          <i class="fas fa-chevron-down dropdown-icon"></i>
+        </div>
+
+        <div class="dropdown">
+          <select class="dropdown-select" id="historial">
+            <option value="" selected disabled>Historial</option>
+            <option value="/historial">Lista de Historial</option>
+            <option value="/logistica">Producto en Logística</option>
+            <option value="/consumo-terminada-completo">Consumo a Terminada Completo</option>
+          </select>
+          <i class="fas fa-chevron-down dropdown-icon"></i>
+        </div>
+
+        <div class="dropdown">
+          <select class="dropdown-select" id="productos">
+            <option value="" selected disabled>Productos</option>
+            <option value="/productos">Lista de productos</option>
+            <option value="/caracteristicas">Características</option>
+            <option value="/catalogo">Catálogo</option>
+          </select>
+          <i class="fas fa-chevron-down dropdown-icon"></i>
+        </div>
+
+        <div class="dropdown">
+          <select class="dropdown-select" id="importarNav">
+            <option value="" selected disabled>Importar</option>
+            <option value="/importar">Carga masiva</option>
+            <option value="/validador-zonas">Validador de Inventario por Zonas</option>
+          </select>
+          <i class="fas fa-chevron-down dropdown-icon"></i>
+        </div>
+      </div>
+    </nav>
+
+    <main class="app-content">
+      <section class="import-section">
+        <div class="section-header">
+          <h2><i class="fas fa-clipboard-check"></i> Validador de Inventario por Zonas</h2>
+          <p class="section-subtitle"><a href="/inventario-produccion">Ir a Inventario Producción</a></p>
+        </div>
+
+        <div class="import-card">
+          <div class="card-title"><span class="step-num">1</span> Elige la zona</div>
+          <div class="vz-fila">
+            <label>Inventario <select id="inventario"></select></label>
+            <label>Zona <select id="zona"></select></label>
+            <span class="vz-estado" id="estado" role="status">Sin zona</span>
+          </div>
+        </div>
+
+        <div class="import-card">
+          <div class="card-title"><span class="step-num">2</span> Carga los dos conteos</div>
+          <div class="vz-fila">
+            <label>Archivo Conteo 1 <input type="file" id="archivo1" accept=".xlsx"><small id="cargado1"></small></label>
+            <label>Archivo Conteo 2 <input type="file" id="archivo2" accept=".xlsx"><small id="cargado2"></small></label>
+            <button class="btn btn-primario" id="btnComparar" type="button">Comparar conteos</button>
+          </div>
+        </div>
+
+        <div class="import-card" id="resultado" hidden>
+          <div class="card-title"><span class="step-num">3</span> Resultado</div>
+          <div class="vz-resumen">
+            <div>Productos comparados <strong id="rTotal"></strong></div>
+            <div>Sin diferencias <strong id="rSin"></strong></div>
+            <div>Con diferencias <strong id="rCon"></strong></div>
+          </div>
+          <ul class="vz-avisos" id="avisos"></ul>
+
+          <div class="vz-ok" id="ok" hidden>
+            <h3>INVENTARIO VALIDADO CORRECTAMENTE</h3>
+            <p>NO SE ENCONTRARON DIFERENCIAS.</p>
+            <button class="btn btn-primario btn-grande" id="btnFinal" type="button">DESCARGAR INVENTARIO OK - SIN DIFERENCIAS</button>
+          </div>
+
+          <div id="bloqueDif" hidden>
+            <div class="tabla-scroll">
+              <table class="vz-tabla">
+                <thead><tr><th>Código de barras</th><th>SKU</th><th>Talla</th><th>Conteo 1</th><th>Conteo 2</th><th>Diferencia</th><th>Motivo</th><th>Reconteos</th></tr></thead>
+                <tbody id="dif"></tbody>
+              </table>
+            </div>
+            <div class="vz-fila">
+              <button class="btn btn-secundario" id="btnDif" type="button">Descargar Excel de diferencias</button>
+              <label>Archivo de reconteo <input type="file" id="archivoR" accept=".xlsx"><small id="cargadoR"></small></label>
+              <button class="btn btn-primario" id="btnReconteo" type="button">Validar reconteo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="import-card" id="traza" hidden>
+          <div class="card-title">Historial de archivos</div>
+          <div class="tabla-scroll">
+            <table class="vz-tabla">
+              <thead><tr><th>Fecha</th><th>Archivo</th><th>Ronda</th><th>Acción</th><th>Usuario</th></tr></thead>
+              <tbody id="historialArchivos"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/validador.zonas.js"></script>
+</body>
+</html>

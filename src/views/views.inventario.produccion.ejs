@@ -1,0 +1,68 @@
+<%# Gian Carlos ADSO %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <%- include('partials/head', { title: 'Inventario Producción | Trost', css: ['/css/inventario.inicial.css', '/css/inventario.produccion.css'] }) %>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <img src="/img/Trost_blanco.png" class="logo" alt="Trost" />
+      <h1>Inventario Producción</h1>
+      <nav class="top-nav">
+        <a href="/validador-zonas" id="enlaceValidador" hidden>Validador por zonas</a>
+      </nav>
+    </header>
+
+    <main class="dashboard">
+      <div>
+        <section class="card form-card">
+          <h2>Datos del Conteo</h2>
+          <div class="form-grid">
+            <select class="input" id="inventarioSelect" aria-label="Inventario"></select>
+            <select class="input" id="parejaSelect" aria-label="Pareja"></select>
+            <select class="input" id="conteoSelect" aria-label="Conteo">
+              <option value="">🔁 Conteo</option>
+              <option value="1">Conteo 1</option>
+              <option value="2">Conteo 2</option>
+            </select>
+            <select class="input" id="zonaSelect" aria-label="Zona"></select>
+            <p class="estado-zona" id="estadoZona"></p>
+            <input type="text" class="input highlight" id="codigoInput" placeholder="📸 Escanea el código" autocomplete="off" aria-label="Código" />
+            <input type="text" inputmode="decimal" class="input" id="cantidadInput" placeholder="Cantidad (si no escribes, es 1)" aria-label="Cantidad" />
+          </div>
+          <p class="pendientes" id="pendientes" role="status" hidden></p>
+          <button class="btn-primary" id="btnExportar" type="button">
+            <i class="fa-solid fa-file-excel"></i> Exportar a Excel
+          </button>
+        </section>
+
+        <section class="card admin-card" id="adminCard" hidden>
+          <h2>Administrar</h2>
+          <button type="button" class="btn-sec" id="btnInventario">+ Nuevo inventario</button>
+          <h3>Zonas</h3>
+          <ul id="listaZonas" class="lista-admin"></ul>
+          <button type="button" class="btn-sec" data-crear="zonas">+ Agregar zona</button>
+          <h3>Parejas</h3>
+          <ul id="listaParejas" class="lista-admin"></ul>
+          <button type="button" class="btn-sec" data-crear="parejas">+ Agregar pareja</button>
+        </section>
+      </div>
+
+      <section class="card table-card">
+        <div class="table-header">
+          <h2>Productos Registrados</h2>
+          <span class="contador">Total únicos: <strong id="totalProductos">0</strong></span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Código</th><th>SKU</th><th>Referencia</th><th>Talla</th><th>Cantidad</th><th>Acciones</th></tr></thead>
+            <tbody id="tablaProductos"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/js/inventario.produccion.js"></script>
+</body>
+</html>
