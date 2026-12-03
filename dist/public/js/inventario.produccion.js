@@ -4,13 +4,14 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var LARGO_AUTOMATICO = 13;
-  var payload = verificarTokenAlCargar();
-  if (!payload) return;
+  // Se puede contar sin iniciar sesión. Con sesión de administrador se ven más opciones.
+  var payload = leerPayloadToken() || {};
+  if (payload.id_usuario) verificarTokenAlCargar();
 
   var esAdmin = payload.rol === "ADMINISTRADOR";
-  // Cada usuario tiene su propia cola: no se mezclan en un equipo compartido.
-  var CLAVE_COLA = "invprod_pendientes_" + payload.id_usuario;
-  var CLAVE_RECH = "invprod_rechazadas_" + payload.id_usuario;
+  // Una sola cola por equipo: se envía con o sin sesión.
+  var CLAVE_COLA = "invprod_pendientes_equipo";
+  var CLAVE_RECH = "invprod_rechazadas_equipo";
   var CLAVE_INV = "invprod_inventario";
   var zonas = [], parejas = [], enviando = false, turno = 0, pausa = null;
 
@@ -37,7 +38,7 @@
   function pintarCola() {
     var n = leerCola().length;
     $("pendientes").hidden = n === 0;
-    $("pendientes").textContent = n + " lectura(s) esperando conexión. No cierres sesión.";
+    $("pendientes").textContent = n + " lectura(s) esperando conexión. No cierres esta página.";
   }
 
   window.addEventListener("beforeunload", function (e) {

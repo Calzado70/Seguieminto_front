@@ -24,7 +24,6 @@ import { crear_bodegas,
     consumoTerminadaCompleto,
     importacion,
     productos,
-    inventario_produccion,
     validador_zonas
   } from "../controllers/home.controller.js";
 
@@ -68,8 +67,7 @@ rutaHome.get("/importar", importacion);
 //Lista de productos (tabla productos)
 rutaHome.get("/productos", productos);
 
-//Inventario Producción y validador por zonas
-rutaHome.get("/inventario-produccion", inventario_produccion);
+//Validador por zonas
 rutaHome.get("/validador-zonas", validador_zonas);
 
 

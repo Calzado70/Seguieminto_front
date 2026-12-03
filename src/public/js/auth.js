@@ -38,7 +38,7 @@
     // ============================================================
     window.cerrarSesionTrost = function () {
         // Inventario Producción: los escaneos sin enviar no existen en ningún
-        // otro lugar. Se conservan; cada usuario tiene su propia clave.
+        // otro lugar. Se conservan.
         var conservar = Object.keys(store).filter(function (k) {
             return /^invprod_(pendientes|rechazadas)_/.test(k);
         }).map(function (k) { return [k, store.getItem(k)]; });
