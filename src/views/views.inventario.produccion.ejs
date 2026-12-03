@@ -32,6 +32,10 @@
             <input type="text" inputmode="decimal" class="input" id="cantidadInput" placeholder="Cantidad (si no escribes, es 1)" aria-label="Cantidad" />
           </div>
           <p class="pendientes" id="pendientes" role="status" hidden></p>
+          <div class="pendientes" id="rechazadas" hidden>
+            <strong>Lecturas no guardadas. Anótalas para el reconteo:</strong>
+            <ul class="lista-admin" id="listaRechazadas"></ul>
+          </div>
           <button class="btn-primary" id="btnExportar" type="button">
             <i class="fa-solid fa-file-excel"></i> Exportar a Excel
           </button>

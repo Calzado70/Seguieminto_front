@@ -37,7 +37,15 @@
     // que preservar, y evita que la fuga vuelva con cada clave nueva.
     // ============================================================
     window.cerrarSesionTrost = function () {
+        // Inventario Producción: los escaneos sin enviar no existen en ningún
+        // otro lugar. Se conservan; cada usuario tiene su propia clave.
+        var conservar = Object.keys(store).filter(function (k) {
+            return /^invprod_(pendientes|rechazadas)_/.test(k);
+        }).map(function (k) { return [k, store.getItem(k)]; });
+
         store.clear();
+
+        conservar.forEach(function (par) { store.setItem(par[0], par[1]); });
 
         document.cookie = "token=; path=/; Max-Age=0; SameSite=Lax";
     };

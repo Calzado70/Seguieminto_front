@@ -10,8 +10,9 @@
   var esAdmin = payload.rol === "ADMINISTRADOR";
   // Cada usuario tiene su propia cola: no se mezclan en un equipo compartido.
   var CLAVE_COLA = "invprod_pendientes_" + payload.id_usuario;
+  var CLAVE_RECH = "invprod_rechazadas_" + payload.id_usuario;
   var CLAVE_INV = "invprod_inventario";
-  var zonas = [], parejas = [], enviando = false, turno = 0;
+  var zonas = [], parejas = [], enviando = false, turno = 0, pausa = null;
 
   function cuerpo(metodo, datos) {
     return { method: metodo, headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) };
@@ -25,9 +26,10 @@
     var h = Array.from(b, function (x) { return x.toString(16).padStart(2, "0"); }).join("");
     return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join("-");
   }
-  function leerCola() {
-    try { return JSON.parse(localStorage.getItem(CLAVE_COLA)) || []; } catch (e) { return []; }
+  function leerLista(clave) {
+    try { return JSON.parse(localStorage.getItem(clave)) || []; } catch (e) { return []; }
   }
+  function leerCola() { return leerLista(CLAVE_COLA); }
   function guardarCola(cola) {
     localStorage.setItem(CLAVE_COLA, JSON.stringify(cola));
     pintarCola();
@@ -38,15 +40,25 @@
     $("pendientes").textContent = n + " lectura(s) esperando conexión. No cierres sesión.";
   }
 
-  // Cerrar sesión vacía el navegador: aquí se conservan las lecturas sin enviar.
-  var cerrarOriginal = window.cerrarSesionTrost;
-  window.cerrarSesionTrost = function () {
-    var cola = leerCola();
-    cerrarOriginal();
-    if (cola.length) localStorage.setItem(CLAVE_COLA, JSON.stringify(cola));
-  };
   window.addEventListener("beforeunload", function (e) {
     if (leerCola().length) e.preventDefault();
+  });
+
+  // Lo que el servidor rechaza se queda a la vista hasta que alguien lo anote.
+  function pintarRechazadas() {
+    var lista = leerLista(CLAVE_RECH);
+    $("rechazadas").hidden = !lista.length;
+    $("listaRechazadas").innerHTML = lista.map(function (x) {
+      return "<li><span>" + escapeHtml([x.datos.codigo, "cantidad " + x.datos.cantidad, x.textoZona, x.textoPareja,
+        "Conteo " + x.datos.conteo, x.motivo].join(" · ")) +
+        '</span><button type="button" data-uuid="' + escapeHtml(x.datos.uuid) + '">Ya la anoté</button></li>';
+    }).join("");
+  }
+  $("listaRechazadas").addEventListener("click", function (ev) {
+    var id = ev.target.dataset.uuid;
+    if (!id || !confirm("¿Quitar esta lectura de la lista?")) return;
+    localStorage.setItem(CLAVE_RECH, JSON.stringify(leerLista(CLAVE_RECH).filter(function (x) { return x.datos.uuid !== id; })));
+    pintarRechazadas();
   });
 
   // ---------- Cola de envío ----------
@@ -62,7 +74,13 @@
         } catch (e) {
           // Sin red, sesión vencida, límite o fallo del servidor: se reintenta, no se pierde.
           if (!e.status || e.status === 401 || e.status === 429 || e.status >= 500) return;
-          alert("No se guardó el código " + item.datos.codigo + ": " + e.message);
+          var rechazadas = leerLista(CLAVE_RECH);
+          if (!rechazadas.some(function (x) { return x.datos.uuid === item.datos.uuid; })) {
+            rechazadas.push(Object.assign({ motivo: e.message }, item));
+            localStorage.setItem(CLAVE_RECH, JSON.stringify(rechazadas));
+          }
+          pintarRechazadas();
+          avisar("No se guardó " + item.datos.codigo + ": " + e.message);
         }
         guardarCola(leerCola().filter(function (x) { return x.datos.uuid !== item.datos.uuid; }));
       }
@@ -73,6 +91,7 @@
   }
 
   function escanear() {
+    clearTimeout(pausa);
     var codigo = $("codigoInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (!codigo) return;
     var faltan = [["parejaSelect", "una pareja"], ["conteoSelect", "un conteo"], ["zonaSelect", "una zona"]]
@@ -82,7 +101,8 @@
     var cantidad = Number(texto);
     if (!(cantidad > 0) || !Number.isInteger(cantidad * 2)) { avisar("Cantidad inválida: usa enteros o ,5"); return; }
     var cola = leerCola();
-    cola.push({ zona: $("zonaSelect").value, datos: {
+    cola.push({ zona: $("zonaSelect").value, textoZona: $("zonaSelect").selectedOptions[0].text,
+      textoPareja: $("parejaSelect").selectedOptions[0].text, datos: {
       uuid: uuid(), id_pareja: Number($("parejaSelect").value),
       conteo: Number($("conteoSelect").value), codigo: codigo, cantidad: cantidad,
     } });
@@ -98,6 +118,13 @@
     var mio = ++turno;
     var z = $("zonaSelect").value, c = $("conteoSelect").value, p = $("parejaSelect").value;
     var filas = [];
+    // Nunca dejar en pantalla filas de otra zona, pareja o conteo.
+    var contexto = [z, c, p].join("|");
+    if ($("tablaProductos").dataset.contexto !== contexto) {
+      $("tablaProductos").innerHTML = "";
+      $("totalProductos").textContent = 0;
+      $("tablaProductos").dataset.contexto = contexto;
+    }
     if (z && c && p) {
       try { filas = await api("/zonas/" + z + "/lecturas?conteo=" + c + "&id_pareja=" + p); }
       catch (e) { if (mio === turno) avisar(e); return; }
@@ -160,7 +187,14 @@
   }
   async function cargarListas() {
     var inv = $("inventarioSelect").value;
+    var previaZona = $("zonaSelect").value, previaPareja = $("parejaSelect").value;
     zonas = []; parejas = [];
+    // Vaciar antes de pedir: si la red falla, no queda la zona de otro inventario.
+    opciones($("zonaSelect"), "📦 Zona", []);
+    opciones($("parejaSelect"), "👥 Pareja", []);
+    pintarAdmin("listaZonas", "zonas", []);
+    pintarAdmin("listaParejas", "parejas", []);
+    cargarLecturas();
     if (inv) {
       var r = await Promise.all([api("/inventarios/" + inv + "/zonas"), api("/inventarios/" + inv + "/parejas")]);
       if (inv !== $("inventarioSelect").value) return;
@@ -168,6 +202,8 @@
     }
     opciones($("zonaSelect"), "📦 Zona", zonas);
     opciones($("parejaSelect"), "👥 Pareja", parejas);
+    if (zonas.some(function (x) { return String(x.id) === previaZona; })) $("zonaSelect").value = previaZona;
+    if (parejas.some(function (x) { return String(x.id) === previaPareja; })) $("parejaSelect").value = previaPareja;
     pintarAdmin("listaZonas", "zonas", zonas);
     pintarAdmin("listaParejas", "parejas", parejas);
     pintarEstado();
@@ -232,7 +268,9 @@
     if (e.key === "Enter") { e.preventDefault(); escanear(); }
   });
   $("codigoInput").addEventListener("input", function () {
-    if (new RegExp("^\\d{" + LARGO_AUTOMATICO + "}$").test($("codigoInput").value.trim())) escanear();
+    // Hay códigos de 14 números: se espera a que el lector termine de escribir.
+    clearTimeout(pausa);
+    if (new RegExp("^\\d{" + LARGO_AUTOMATICO + ",}$").test($("codigoInput").value.trim())) pausa = setTimeout(escanear, 400);
   });
   $("inventarioSelect").addEventListener("change", function () {
     localStorage.setItem(CLAVE_INV, $("inventarioSelect").value);
@@ -247,5 +285,6 @@
   $("adminCard").hidden = !esAdmin;
   $("enlaceValidador").hidden = !esAdmin;
   pintarCola();
+  pintarRechazadas();
   cargarInventarios().then(enviarCola).catch(avisar);
 })();

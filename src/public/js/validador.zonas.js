@@ -43,7 +43,7 @@
     $("cargado1").textContent = v && v.cargados.conteo1 ? "✔ Cargado" : "";
     $("cargado2").textContent = v && v.cargados.conteo2 ? "✔ Cargado" : "";
     $("cargadoR").textContent = v && v.cargados.reconteo ? "✔ Cargado" : "";
-    var comparado = Boolean(v && v.resumen.total);
+    var comparado = Boolean(v && v.estado !== "Pendiente de conteos" && v.estado !== "Pendiente de validación");
     var ok = Boolean(v && v.estado === "Validado correctamente");
     $("resultado").hidden = !comparado;
     $("ok").hidden = !ok;
@@ -96,9 +96,14 @@
     $(id).addEventListener("change", function () {
       var archivo = $(id).files[0];
       if (!archivo) return;
+      var destino = ruta;
+      if (id === "archivoR" && actual && actual.cargados.reconteo) {
+        if (!confirm("Ya hay un reconteo cargado. Este archivo lo reemplazará por completo. ¿Continuar?")) { $(id).value = ""; return; }
+        destino += "?reemplazar=1";
+      }
       accion(async function () {
         try {
-          var r = await api(zonaRuta(ruta), { method: "POST", headers: { "Content-Type": XLSX_MIME }, body: archivo, timeout: 60000 });
+          var r = await api(zonaRuta(destino), { method: "POST", headers: { "Content-Type": XLSX_MIME }, body: archivo, timeout: 60000 });
           mostrarToast("Archivo cargado: " + r.productos + " filas.", "success");
         } finally { $(id).value = ""; }
       });
