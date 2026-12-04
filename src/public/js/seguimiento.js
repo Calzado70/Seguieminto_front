@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 let movimientosCompletos = [];
 let paginaActual = 1;
 let registrosPorPagina = 10;

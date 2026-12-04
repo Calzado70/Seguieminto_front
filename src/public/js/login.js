@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 document.getElementById('loginForm').addEventListener('submit', async function (event) {
     event.preventDefault();
 

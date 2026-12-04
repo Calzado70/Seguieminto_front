@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 let productos = [];
 
 // Referencias

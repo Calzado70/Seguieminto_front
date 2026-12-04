@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 // Variables globales para paginación
 let historialCompleto = [];
 let paginaActual = 1;

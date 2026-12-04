@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 let productos = [];
 const pedidoInput = document.getElementById('pedidoInput');
 const cajaInput = document.getElementById('cajaInput');

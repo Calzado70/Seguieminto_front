@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 import server from "./server.js"
 
 server.listen(server.get("port"), ()=>{

@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 // Variables globales
 let currentPage = 1;
 const recordsPerPage = 5;

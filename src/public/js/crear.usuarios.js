@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 let currentPage = 1;
 const recordsPerPage = 5;
 let allUsers = [];

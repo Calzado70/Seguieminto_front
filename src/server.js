@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 import { config } from "dotenv";
 import express from "express";
 import cookieParser from "cookie-parser";
