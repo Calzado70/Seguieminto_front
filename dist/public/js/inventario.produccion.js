@@ -14,6 +14,8 @@
   var CLAVE_RECH = "invprod_rechazadas_equipo";
   var CLAVE_INV = "invprod_inventario";
   var zonas = [], parejas = [], enviando = false, turno = 0, pausa = null;
+  // La vista /inicial usa esta misma pantalla sin las zonas TERMINADA.
+  var sinTerminadas = document.body.hasAttribute("data-sin-terminadas");
   // Zonas TERMINADA: consultas del SKU al catálogo, guardadas por SKU.
   var catalogo = {};
 
@@ -361,6 +363,13 @@
       var r = await Promise.all([api("/inventarios/" + inv + "/zonas"), api("/inventarios/" + inv + "/parejas")]);
       if (inv !== $("inventarioSelect").value) return;
       zonas = r[0]; parejas = r[1];
+      // En /inicial no se muestran las zonas TERMINADA 1 a 4. El nombre cubre
+      // un backend que todavía no envía el tipo.
+      if (sinTerminadas) {
+        zonas = zonas.filter(function (x) {
+          return x.tipo !== "TERMINADA" && !/^TERMINADA [1-4]$/i.test(String(x.nombre).trim());
+        });
+      }
     }
     opciones($("zonaSelect"), "📦 Zona", zonas);
     opciones($("parejaSelect"), "👥 Pareja", parejas);

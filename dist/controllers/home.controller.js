@@ -81,8 +81,10 @@ export const productos  = (req, res) => {
 
 
 
+// /inicial muestra Inventario Producción sin las zonas TERMINADA 1 a 4.
+// La vista anterior sigue en "proyectos flash/views.inventario_inicial.ejs" por si se vuelve a ella.
 export const inventario_inicial = (req, res) => {
-    res.render("./proyectos flash/views.inventario_inicial.ejs");
+    res.render("views.inventario.produccion.ejs", { modo: "inicial" });
 }
 
 export const packing_list = (req, res) => {

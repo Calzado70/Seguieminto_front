@@ -1,14 +1,17 @@
 <%# Gian Carlos ADSO %>
+<%# /inicial usa esta misma vista con modo 'inicial': sin zonas TERMINADA. %>
+<% var esInicial = typeof modo !== 'undefined' && modo === 'inicial'; %>
+<% var titulo = esInicial ? 'Inventario Inicial' : 'Inventario Producción'; %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <%- include('partials/head', { title: 'Inventario Producción | Trost', css: ['/css/inventario.inicial.css', '/css/inventario.produccion.css'] }) %>
+    <%- include('partials/head', { title: titulo + ' | Trost', css: ['/css/inventario.inicial.css', '/css/inventario.produccion.css'] }) %>
 </head>
-<body>
+<body<%= esInicial ? ' data-sin-terminadas' : '' %>>
   <div class="app">
     <header class="topbar">
       <img src="/img/Trost_blanco.png" class="logo" alt="Trost" />
-      <h1>Inventario Producción</h1>
+      <h1><%= titulo %></h1>
       <nav class="top-nav">
         <a href="/validador-zonas" id="enlaceValidador" hidden>Validador por zonas</a>
       </nav>
