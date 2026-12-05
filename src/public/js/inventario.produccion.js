@@ -14,6 +14,8 @@
   var CLAVE_RECH = "invprod_rechazadas_equipo";
   var CLAVE_INV = "invprod_inventario";
   var zonas = [], parejas = [], enviando = false, turno = 0, pausa = null;
+  // Zonas TERMINADA: consultas del SKU al catálogo, guardadas por SKU.
+  var catalogo = {};
 
   function cuerpo(metodo, datos) {
     return { method: metodo, headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) };
@@ -50,8 +52,10 @@
     var lista = leerLista(CLAVE_RECH);
     $("rechazadas").hidden = !lista.length;
     $("listaRechazadas").innerHTML = lista.map(function (x) {
-      return "<li><span>" + escapeHtml([x.datos.codigo, "cantidad " + x.datos.cantidad, x.textoZona, x.textoPareja,
-        "Conteo " + x.datos.conteo, x.motivo].join(" · ")) +
+      var partes = [x.datos.codigo];
+      if (x.datos.sku) partes.push("SKU " + x.datos.sku);
+      return "<li><span>" + escapeHtml(partes.concat(["cantidad " + x.datos.cantidad, x.textoZona, x.textoPareja,
+        "Conteo " + x.datos.conteo, x.motivo]).join(" · ")) +
         '</span><button type="button" data-uuid="' + escapeHtml(x.datos.uuid) + '">Ya la anoté</button></li>';
     }).join("");
   }
@@ -91,6 +95,114 @@
     cargarLecturas();
   }
 
+  // ---------- Zonas TERMINADA ----------
+  // Se reconocen por el tipo que guarda la base de datos, no por el nombre.
+  function zonaActual() {
+    return zonas.find(function (x) { return String(x.id) === $("zonaSelect").value; });
+  }
+  function esTerminada() {
+    var z = zonaActual();
+    return !!z && z.tipo === "TERMINADA";
+  }
+  function pintarModoZona() {
+    var terminada = esTerminada();
+    $("ayudaTerminada").hidden = !terminada;
+    $("codigoInput").placeholder = terminada ? "📸 Escanea el código (el SKU se escribe en la tabla)" : "📸 Escanea el código";
+  }
+
+  /** Consulta el catálogo una vez por SKU. Devuelve { resultado } o { error }. */
+  function consultarSku(sku) {
+    if (!catalogo[sku]) {
+      catalogo[sku] = api("/catalogo/sku/" + encodeURIComponent(sku)).then(function (r) {
+        return { resultado: r };
+      }, function (e) {
+        if (!e.status || e.status >= 500) delete catalogo[sku]; // sin red: se puede reintentar
+        return { error: e };
+      });
+    }
+    return catalogo[sku];
+  }
+
+  function celdaRef(input) { return input.closest("tr").querySelector(".ref-celda"); }
+  function pintarRef(input, clase, texto) {
+    var celda = celdaRef(input);
+    celda.className = "ref-celda " + clase;
+    celda.textContent = texto;
+    delete celda.dataset.sku;
+  }
+
+  // Muestra la referencia mientras se escribe. No guarda nada.
+  async function verReferencia(input) {
+    var sku = input.value.trim().toUpperCase();
+    var anterior = input.dataset.anterior;
+    if (!sku || sku === anterior) {
+      var tr = input.closest("tr");
+      pintarRef(input, anterior ? "" : "pendiente", anterior ? tr.dataset.referencia : "Escribe el SKU");
+      return null;
+    }
+    var r = consultarSku(sku);
+    var celdaActual = celdaRef(input);
+    if (!(celdaActual.dataset.sku === sku && celdaActual.querySelector("select"))) pintarRef(input, "pendiente", "Buscando…");
+    r = await r;
+    if (input.value.trim().toUpperCase() !== sku || !input.isConnected) return null; // ya cambió
+    if (r.resultado) {
+      var refs = r.resultado.referencias;
+      if (refs.length === 1) {
+        pintarRef(input, "vista", refs[0]);
+      } else {
+        var celda = celdaRef(input);
+        if (celda.dataset.sku === sku && celda.querySelector("select")) return r; // ya está a la vista
+        celda.className = "ref-celda";
+        celda.dataset.sku = sku;
+        celda.innerHTML = '<select class="select-ref" aria-label="Referencia"><option value="">Escoge la referencia</option>' +
+          refs.map(function (x) { return '<option value="' + escapeHtml(x) + '">' + escapeHtml(x) + "</option>"; }).join("") + "</select>";
+      }
+    } else if (r.error.status === 404) {
+      pintarRef(input, "error", "No se encontró el producto con SKU " + sku);
+    } else {
+      pintarRef(input, "error", r.error.status ? r.error.message : "Sin conexión");
+    }
+    return r;
+  }
+
+  // Guarda el SKU en el mismo registro: la cantidad se conserva.
+  // Enter y "change" pueden llegar juntos: solo corre uno a la vez.
+  async function guardarSku(input) {
+    if (!input || input.dataset.enviando) return;
+    input.dataset.enviando = "1";
+    var listo = false;
+    try { listo = await enviarSku(input); } finally { if (!listo) delete input.dataset.enviando; }
+  }
+  async function enviarSku(input) {
+    var sku = input.value.trim().toUpperCase();
+    var anterior = input.dataset.anterior;
+    if (!sku) { input.value = anterior; verReferencia(input); return false; }
+    if (sku === anterior) return false;
+    if (leerCola().length) { avisar("Espera a que se envíen las lecturas pendientes."); return false; }
+    var r = await verReferencia(input);
+    if (!r) return false;
+    if (r.error) { avisar(r.error.status === 404 ? "No se encontró el producto con SKU " + sku + "." : r.error); input.focus(); return false; }
+    var datos = datosActuales(input.dataset.codigo, anterior);
+    delete datos.sku;
+    datos.sku_anterior = anterior;
+    datos.sku = sku;
+    if (r.resultado.referencias.length > 1) {
+      var sel = celdaRef(input).querySelector("select");
+      if (!sel || !sel.value) { if (sel) sel.focus(); return false; } // la lista ya dice "Escoge la referencia"
+      datos.referencia = sel.value;
+    }
+    try {
+      await api("/zonas/" + $("zonaSelect").value + "/lecturas/sku", cuerpo("PUT", datos));
+    } catch (e) {
+      avisar(e);
+      input.focus();
+      return false;
+    }
+    await cargarLecturas();
+    $("codigoInput").focus();
+    return true;
+  }
+
   function escanear() {
     clearTimeout(pausa);
     var codigo = $("codigoInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -101,6 +213,8 @@
     var texto = $("cantidadInput").value.trim().replace(",", ".") || "1";
     var cantidad = Number(texto);
     if (!(cantidad > 0) || !Number.isInteger(cantidad * 2)) { avisar("Cantidad inválida: usa enteros o ,5"); return; }
+    // En TERMINADA no se envía SKU: el servidor suma al registro que ya tiene
+    // ese código, o crea uno pendiente que se completa en la tabla.
     var cola = leerCola();
     cola.push({ zona: $("zonaSelect").value, textoZona: $("zonaSelect").selectedOptions[0].text,
       textoPareja: $("parejaSelect").selectedOptions[0].text, datos: {
@@ -132,18 +246,64 @@
     }
     if (mio !== turno) return; // llegó tarde: ya se cambió de zona
     $("totalProductos").textContent = filas.length;
+    // Si alguien está escribiendo un SKU, no se le borra al recargar la tabla.
+    var activo = document.activeElement;
+    var escribiendo = activo && activo.classList.contains("input-sku") && !activo.dataset.enviando
+      ? { codigo: activo.dataset.codigo, anterior: activo.dataset.anterior, valor: activo.value } : null;
+    var terminada = esTerminada();
     $("tablaProductos").innerHTML = filas.map(function (f) {
-      var cod = escapeHtml(f.codigo);
-      return "<tr><td>" + cod + "</td><td>" + escapeHtml(f.sku) + "</td><td>" + escapeHtml(f.referencia) +
+      var cod = escapeHtml(f.codigo), sku = escapeHtml(f.sku);
+      var celdaSku = sku, celdaRefHtml = escapeHtml(f.referencia), clase = "";
+      if (terminada) {
+        celdaSku = '<input type="text" class="input-sku" autocomplete="off" placeholder="Escribe el SKU" value="' + sku +
+          '" data-codigo="' + cod + '" data-anterior="' + sku + '" aria-label="SKU de ' + cod + '" />';
+        celdaRefHtml = '<span class="ref-celda' + (f.sku ? "" : " pendiente") + '">' +
+          (f.sku ? escapeHtml(f.referencia) : "Escribe el SKU") + "</span>";
+        if (!f.sku) clase = ' class="fila-pendiente"';
+      }
+      return "<tr" + clase + ' data-referencia="' + escapeHtml(f.referencia) + '"><td>' + cod + "</td><td>" + celdaSku + "</td><td>" + celdaRefHtml +
         "</td><td>" + escapeHtml(f.talla) + "</td><td><strong>" + Number(f.cantidad) + "</strong></td><td>" +
-        '<button data-editar="' + cod + '" data-cantidad="' + Number(f.cantidad) + '" aria-label="Editar ' + cod + '">✏️</button>' +
-        (esAdmin ? '<button data-borrar="' + cod + '" aria-label="Eliminar ' + cod + '">🗑️</button>' : "") + "</td></tr>";
+        '<button data-editar="' + cod + '" data-sku="' + sku + '" data-cantidad="' + Number(f.cantidad) + '" aria-label="Editar ' + cod + '">✏️</button>' +
+        (esAdmin ? '<button data-borrar="' + cod + '" data-sku="' + sku + '" aria-label="Eliminar ' + cod + '">🗑️</button>' : "") + "</td></tr>";
     }).join("");
+    if (escribiendo) {
+      var mismo = Array.prototype.find.call($("tablaProductos").querySelectorAll(".input-sku"), function (x) {
+        return x.dataset.codigo === escribiendo.codigo && x.dataset.anterior === escribiendo.anterior;
+      });
+      if (mismo) {
+        mismo.value = escribiendo.valor;
+        mismo.focus();
+        verReferencia(mismo);
+      }
+    }
   }
 
-  function datosActuales(codigo) {
-    return { uuid: uuid(), id_pareja: Number($("parejaSelect").value), conteo: Number($("conteoSelect").value), codigo: codigo };
+  // En zonas TERMINADA el producto es código + SKU: el SKU identifica la fila.
+  function datosActuales(codigo, sku) {
+    var d = { uuid: uuid(), id_pareja: Number($("parejaSelect").value), conteo: Number($("conteoSelect").value), codigo: codigo };
+    if (esTerminada()) d.sku = sku;
+    return d;
   }
+
+  // SKU editable en la fila (solo zonas TERMINADA).
+  var pausasSku = new WeakMap();
+  $("tablaProductos").addEventListener("input", function (ev) {
+    var input = ev.target;
+    if (!input.classList.contains("input-sku")) return;
+    clearTimeout(pausasSku.get(input));
+    pausasSku.set(input, setTimeout(function () { verReferencia(input); }, 300));
+  });
+  $("tablaProductos").addEventListener("keydown", function (ev) {
+    if (ev.key !== "Enter") return;
+    var t = ev.target;
+    if (t.classList.contains("input-sku")) { ev.preventDefault(); guardarSku(t); }
+    if (t.classList.contains("select-ref")) { ev.preventDefault(); guardarSku(t.closest("tr").querySelector(".input-sku")); }
+  });
+  $("tablaProductos").addEventListener("change", function (ev) {
+    var t = ev.target;
+    if (t.classList.contains("input-sku")) guardarSku(t);
+    if (t.classList.contains("select-ref")) guardarSku(t.closest("tr").querySelector(".input-sku"));
+  });
 
   $("tablaProductos").addEventListener("click", async function (ev) {
     var b = ev.target.closest("button");
@@ -152,14 +312,14 @@
     if (leerCola().length) { avisar("Espera a que se envíen las lecturas pendientes."); return; }
     try {
       if (b.dataset.editar) {
-        var datos = datosActuales(b.dataset.editar);
+        var datos = datosActuales(b.dataset.editar, b.dataset.sku);
         var n = prompt("Nueva cantidad:", b.dataset.cantidad);
         if (n === null) return;
         datos.cantidad_total = n;
         await api("/zonas/" + zona + "/lecturas", cuerpo("PUT", datos));
       } else {
-        var d = datosActuales(b.dataset.borrar);
-        if (!confirm("¿Eliminar el código " + d.codigo + " de este conteo?")) return;
+        var d = datosActuales(b.dataset.borrar, b.dataset.sku);
+        if (!confirm("¿Eliminar el código " + d.codigo + (d.sku ? " (SKU " + d.sku + ")" : "") + " de este conteo?")) return;
         await api("/zonas/" + zona + "/lecturas", cuerpo("DELETE", d));
       }
     } catch (e) { avisar(e); }
@@ -177,6 +337,7 @@
   function pintarAdmin(id, tipo, lista) {
     $(id).innerHTML = lista.map(function (x) {
       var n = escapeHtml(x.nombre);
+      if (x.tipo === "TERMINADA") return "<li><span>" + n + '</span><small class="zona-fija">🔒 Fija</small></li>';
       return "<li><span>" + n + '</span><button data-tipo="' + tipo + '" data-id="' + x.id + '" data-nombre="' + n +
         '" data-accion="editar" aria-label="Editar ' + n + '">✏️</button><button data-tipo="' + tipo + '" data-id="' + x.id +
         '" data-nombre="' + n + '" data-accion="borrar" aria-label="Eliminar ' + n + '">🗑️</button></li>';
@@ -208,6 +369,7 @@
     pintarAdmin("listaZonas", "zonas", zonas);
     pintarAdmin("listaParejas", "parejas", parejas);
     pintarEstado();
+    pintarModoZona();
     cargarLecturas();
   }
   async function cargarInventarios(elegir) {
@@ -280,6 +442,7 @@
   ["parejaSelect", "conteoSelect", "zonaSelect"].forEach(function (id) {
     $(id).addEventListener("change", function () { pintarEstado(); cargarLecturas(); });
   });
+  $("zonaSelect").addEventListener("change", pintarModoZona);
   window.addEventListener("online", enviarCola);
   setInterval(function () { if (leerCola().length) enviarCola(); }, 5000);
 

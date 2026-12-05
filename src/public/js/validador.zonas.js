@@ -61,7 +61,8 @@
       }).join("");
       $("historialArchivos").innerHTML = v.archivos.map(function (a) {
         return "<tr>" + [new Date(a.fecha).toLocaleString("es-CO"), a.tipo.replace("_", " "), a.ronda,
-          a.sentido === "CARGADO" ? "Cargado" : "Descargado", a.usuario || "—",
+          a.sentido !== "CARGADO" ? "Descargado" : a.externo ? "Cargado · Inventario Inicial (sin verificación)" : "Cargado",
+          a.usuario || "—",
         ].map(function (x) { return "<td>" + escapeHtml(x) + "</td>"; }).join("") + "</tr>";
       }).join("");
     }
@@ -104,7 +105,11 @@
       accion(async function () {
         try {
           var r = await api(zonaRuta(destino), { method: "POST", headers: { "Content-Type": XLSX_MIME }, body: archivo, timeout: 60000 });
-          mostrarToast("Archivo cargado: " + r.productos + " filas.", "success");
+          var texto = "Archivo cargado: " + r.productos + " filas.";
+          // Excel de Inventario Inicial: se toman solo las filas de esta zona.
+          if (r.externo) texto += " Inventario Inicial (sin verificación)" +
+            (r.ignoradas ? "; " + r.ignoradas + " fila(s) de otras zonas no se tomaron." : ".");
+          mostrarToast(texto, "success");
         } finally { $(id).value = ""; }
       });
     });

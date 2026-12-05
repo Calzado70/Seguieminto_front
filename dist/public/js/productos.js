@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 /* ============================================================
  * productos.js — Listado de la tabla `productos`
  *

@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 import { Router } from "express";
 import rutaHome from "./ruta.home.js";
 

@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 // ===== NAVEGACIÓN =====
 function redirigir(selectId) {
   const selectElement = document.getElementById(selectId);

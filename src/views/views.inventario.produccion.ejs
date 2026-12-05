@@ -14,8 +14,8 @@
       </nav>
     </header>
 
-    <main class="dashboard">
-      <div>
+    <main class="dashboard dashboard-produccion">
+        <%# Columna izquierda: fija al desplazar la página. %>
         <section class="card form-card">
           <h2>Datos del Conteo</h2>
           <div class="form-grid">
@@ -41,28 +41,45 @@
           </button>
         </section>
 
-        <section class="card admin-card" id="adminCard" hidden>
-          <h2>Administrar</h2>
-          <button type="button" class="btn-sec" id="btnInventario">+ Nuevo inventario</button>
-          <h3>Zonas</h3>
-          <ul id="listaZonas" class="lista-admin"></ul>
-          <button type="button" class="btn-sec" data-crear="zonas">+ Agregar zona</button>
-          <h3>Parejas</h3>
-          <ul id="listaParejas" class="lista-admin"></ul>
-          <button type="button" class="btn-sec" data-crear="parejas">+ Agregar pareja</button>
-        </section>
-      </div>
-
       <section class="card table-card">
         <div class="table-header">
           <h2>Productos Registrados</h2>
           <span class="contador">Total únicos: <strong id="totalProductos">0</strong></span>
         </div>
+        <p class="ayuda-terminada" id="ayudaTerminada" hidden>
+          Zona de terminados: escribe el SKU en la tabla y presiona Enter. La referencia sale del catálogo.
+        </p>
         <div class="table-wrapper">
           <table>
             <thead><tr><th>Código</th><th>SKU</th><th>Referencia</th><th>Talla</th><th>Cantidad</th><th>Acciones</th></tr></thead>
             <tbody id="tablaProductos"></tbody>
           </table>
+        </div>
+      </section>
+
+      <%# Debajo de la tabla: se desplaza con la página. %>
+      <section class="card admin-card" id="adminCard" hidden>
+        <div class="table-header">
+          <h2>Administrar</h2>
+          <button type="button" class="btn-claro" id="btnInventario">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo inventario
+          </button>
+        </div>
+        <div class="admin-grid">
+          <div class="admin-col">
+            <h3><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Zonas</h3>
+            <ul id="listaZonas" class="lista-admin"></ul>
+            <button type="button" class="btn-sec" data-crear="zonas">
+              <i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar zona
+            </button>
+          </div>
+          <div class="admin-col">
+            <h3><i class="fa-solid fa-user-group" aria-hidden="true"></i> Parejas</h3>
+            <ul id="listaParejas" class="lista-admin"></ul>
+            <button type="button" class="btn-sec" data-crear="parejas">
+              <i class="fa-solid fa-plus" aria-hidden="true"></i> Agregar pareja
+            </button>
+          </div>
         </div>
       </section>
     </main>

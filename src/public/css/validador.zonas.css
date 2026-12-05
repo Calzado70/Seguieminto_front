@@ -17,3 +17,5 @@
 .vz-tabla th, .vz-tabla td { padding: .5rem; text-align: left; border-bottom: 1px solid var(--border-color); }
 .vz-avisos { margin-top: .8rem; padding-left: 1.2rem; color: #6b4a00; font-size: .9rem; }
 .import-card button:disabled { opacity: .45; cursor: not-allowed; }
+
+.vz-nota { margin: 0 0 12px; font-size: 13px; color: var(--text-2, #6b7280); }

@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 // ===============================
 // INVENTARIO INICIAL - JS FINAL
 // ===============================

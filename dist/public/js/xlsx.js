@@ -1,4 +1,4 @@
-/* Gian Carlos ADSO */
+/* Tu nueva firma */
 /* ============================================================
  * xlsx.js — Exportación a Excel única del frontend (Fase 4.1d)
  *
