@@ -116,6 +116,13 @@
   function consultarSku(sku) {
     if (!catalogo[sku]) {
       catalogo[sku] = api("/catalogo/sku/" + encodeURIComponent(sku)).then(function (r) {
+        // Un backend sin esta ruta responde 200 con otra cosa ("Bienvenido").
+        if (!r || !Array.isArray(r.referencias)) {
+          delete catalogo[sku];
+          var e = new Error("El servidor no tiene la búsqueda de SKU. Hay que actualizar y reiniciar el backend.");
+          e.status = 501;
+          return { error: e };
+        }
         return { resultado: r };
       }, function (e) {
         if (!e.status || e.status >= 500) delete catalogo[sku]; // sin red: se puede reintentar
@@ -432,7 +439,15 @@
       var r = await fetch(window.__API_BASE__ + "/invprod/zonas/" + z.value + "/exportar?conteo=" + c);
       if (!r.ok) throw new Error((await r.json()).message);
       descargarBlob(await r.blob(), "Produccion_" + z.selectedOptions[0].text.replace(/[^\p{L}\p{N}]+/gu, "_") + "_Conteo" + c + ".xlsx");
-    } catch (e) { avisar(e); }
+    } catch (e) { avisar(e); return; }
+    // Exportado: la pantalla queda limpia para la siguiente zona.
+    // Las lecturas siguen guardadas en el servidor para el validador.
+    z.value = "";
+    $("conteoSelect").value = "";
+    pintarModoZona();
+    pintarEstado();
+    cargarLecturas();
+    mostrarToast("Excel descargado. Selecciona la siguiente zona y conteo.", "success");
   });
 
   // ---------- Eventos ----------
