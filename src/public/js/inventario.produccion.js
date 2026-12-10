@@ -4,6 +4,12 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var LARGO_AUTOMATICO = 13;
+  // Los dos últimos dígitos del código son la talla. El servidor valida lo mismo.
+  var MENSAJE_TALLA = "El código de barras no contiene una talla válida. Solo se permiten tallas entre 33 y 48.";
+  function tallaValida(codigo) {
+    var t = codigo.slice(-2);
+    return codigo.length > 2 && /^\d{2}$/.test(t) && Number(t) >= 33 && Number(t) <= 48;
+  }
   // Se puede contar sin iniciar sesión. Con sesión de administrador se ven más opciones.
   var payload = leerPayloadToken() || {};
   if (payload.id_usuario) verificarTokenAlCargar();
@@ -112,24 +118,28 @@
     $("codigoInput").placeholder = terminada ? "📸 Escanea el código (el SKU se escribe en la tabla)" : "📸 Escanea el código";
   }
 
-  /** Consulta el catálogo una vez por SKU. Devuelve { resultado } o { error }. */
-  function consultarSku(sku) {
-    if (!catalogo[sku]) {
-      catalogo[sku] = api("/catalogo/sku/" + encodeURIComponent(sku)).then(function (r) {
+  /**
+   * Consulta el catálogo una vez por SKU y código. El servidor comprueba que el
+   * SKU sea del producto escaneado. Devuelve { resultado } o { error }.
+   */
+  function consultarSku(sku, codigo) {
+    var llave = sku + "|" + codigo;
+    if (!catalogo[llave]) {
+      catalogo[llave] = api("/catalogo/sku/" + encodeURIComponent(sku) + "?codigo=" + encodeURIComponent(codigo)).then(function (r) {
         // Un backend sin esta ruta responde 200 con otra cosa ("Bienvenido").
         if (!r || !Array.isArray(r.referencias)) {
-          delete catalogo[sku];
+          delete catalogo[llave];
           var e = new Error("El servidor no tiene la búsqueda de SKU. Hay que actualizar y reiniciar el backend.");
           e.status = 501;
           return { error: e };
         }
         return { resultado: r };
       }, function (e) {
-        if (!e.status || e.status >= 500) delete catalogo[sku]; // sin red: se puede reintentar
+        if (!e.status || e.status >= 500) delete catalogo[llave]; // sin red: se puede reintentar
         return { error: e };
       });
     }
-    return catalogo[sku];
+    return catalogo[llave];
   }
 
   function celdaRef(input) { return input.closest("tr").querySelector(".ref-celda"); }
@@ -149,7 +159,7 @@
       pintarRef(input, anterior ? "" : "pendiente", anterior ? tr.dataset.referencia : "Escribe el SKU");
       return null;
     }
-    var r = consultarSku(sku);
+    var r = consultarSku(sku, input.dataset.codigo);
     var celdaActual = celdaRef(input);
     if (!(celdaActual.dataset.sku === sku && celdaActual.querySelector("select"))) pintarRef(input, "pendiente", "Buscando…");
     r = await r;
@@ -219,6 +229,7 @@
     var faltan = [["parejaSelect", "una pareja"], ["conteoSelect", "un conteo"], ["zonaSelect", "una zona"]]
       .find(function (x) { return !$(x[0]).value; });
     if (faltan) { avisar("Selecciona " + faltan[1]); return; }
+    if (!tallaValida(codigo)) { avisar(MENSAJE_TALLA); $("codigoInput").select(); return; }
     var texto = $("cantidadInput").value.trim().replace(",", ".") || "1";
     var cantidad = Number(texto);
     if (!(cantidad > 0) || !Number.isInteger(cantidad * 2)) { avisar("Cantidad inválida: usa enteros o ,5"); return; }
@@ -273,7 +284,7 @@
       return "<tr" + clase + ' data-referencia="' + escapeHtml(f.referencia) + '"><td>' + cod + "</td><td>" + celdaSku + "</td><td>" + celdaRefHtml +
         "</td><td>" + escapeHtml(f.talla) + "</td><td><strong>" + Number(f.cantidad) + "</strong></td><td>" +
         '<button data-editar="' + cod + '" data-sku="' + sku + '" data-cantidad="' + Number(f.cantidad) + '" aria-label="Editar ' + cod + '">✏️</button>' +
-        (esAdmin ? '<button data-borrar="' + cod + '" data-sku="' + sku + '" aria-label="Eliminar ' + cod + '">🗑️</button>' : "") + "</td></tr>";
+        '<button data-borrar="' + cod + '" data-sku="' + sku + '" aria-label="Eliminar ' + cod + '">🗑️</button></td></tr>';
     }).join("");
     if (escribiendo) {
       var mismo = Array.prototype.find.call($("tablaProductos").querySelectorAll(".input-sku"), function (x) {
@@ -328,7 +339,8 @@
         await api("/zonas/" + zona + "/lecturas", cuerpo("PUT", datos));
       } else {
         var d = datosActuales(b.dataset.borrar, b.dataset.sku);
-        if (!confirm("¿Eliminar el código " + d.codigo + (d.sku ? " (SKU " + d.sku + ")" : "") + " de este conteo?")) return;
+        if (!confirm("¿Estás seguro de que deseas eliminar este registro? Esta acción no se puede deshacer.\n\nCódigo " +
+          d.codigo + (d.sku ? " · SKU " + d.sku : ""))) return;
         await api("/zonas/" + zona + "/lecturas", cuerpo("DELETE", d));
       }
     } catch (e) { avisar(e); }
