@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 document.getElementById('loginForm').addEventListener('submit', async function (event) {
     event.preventDefault();
 

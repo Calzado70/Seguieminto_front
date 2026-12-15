@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 /**
  * Protección de rutas del frontend (Fase 3.3)
  *

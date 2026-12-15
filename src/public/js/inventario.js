@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 let bodegasData = [];
 let inventarioCompleto = [];
 let inventarioFiltrado = [];

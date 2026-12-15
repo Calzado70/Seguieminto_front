@@ -49,6 +49,8 @@
     $("ok").hidden = !ok;
     $("bloqueDif").hidden = !comparado || ok;
     $("traza").hidden = !v || !v.archivos.length;
+    // Materia Prima: la columna SKU trae la unidad de medida.
+    $("colSku").textContent = v && v.materia ? "Unidad" : "SKU";
     if (v) {
       $("rTotal").textContent = v.resumen.total;
       $("rSin").textContent = v.resumen.sinDiferencia;
@@ -143,5 +145,10 @@
 
   opciones($("zona"), "Selecciona zona", []);
   pintar();
-  api("/inventarios").then(function (l) { opciones($("inventario"), "Selecciona inventario", l); }).catch(avisar);
+  api("/inventarios").then(function (l) {
+    opciones($("inventario"), "Selecciona inventario", l.map(function (x) {
+      return { id: x.id, nombre: x.nombre + (x.tipo === "MATERIA_PRIMA" ? " (Materia Prima)" : "") +
+        (x.estado === "CERRADO" ? " — CERRADO" : "") };
+    }));
+  }).catch(avisar);
 })();

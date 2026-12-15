@@ -18,7 +18,11 @@
   // Una sola cola por equipo: se envía con o sin sesión.
   var CLAVE_COLA = "invprod_pendientes_equipo";
   var CLAVE_RECH = "invprod_rechazadas_equipo";
-  var CLAVE_INV = "invprod_inventario";
+  // /materia usa esta pantalla para Materia Prima: unidad fija por código,
+  // talla libre, cantidades con hasta 3 decimales y sin la regla de talla 33-48.
+  var materia = document.body.dataset.modo === "materia";
+  var TIPO = materia ? "MATERIA_PRIMA" : "PRODUCCION";
+  var CLAVE_INV = materia ? "invprod_inventario_mp" : "invprod_inventario";
   var zonas = [], parejas = [], enviando = false, turno = 0, pausa = null;
   // La vista /inicial usa esta misma pantalla sin las zonas TERMINADA.
   var sinTerminadas = document.body.hasAttribute("data-sin-terminadas");
@@ -62,6 +66,7 @@
     $("listaRechazadas").innerHTML = lista.map(function (x) {
       var partes = [x.datos.codigo];
       if (x.datos.sku) partes.push("SKU " + x.datos.sku);
+      if (x.datos.unidad) partes.push(x.datos.unidad);
       return "<li><span>" + escapeHtml(partes.concat(["cantidad " + x.datos.cantidad, x.textoZona, x.textoPareja,
         "Conteo " + x.datos.conteo, x.motivo]).join(" · ")) +
         '</span><button type="button" data-uuid="' + escapeHtml(x.datos.uuid) + '">Ya la anoté</button></li>';
@@ -115,7 +120,8 @@
   function pintarModoZona() {
     var terminada = esTerminada();
     $("ayudaTerminada").hidden = !terminada;
-    $("codigoInput").placeholder = terminada ? "📸 Escanea el código (el SKU se escribe en la tabla)" : "📸 Escanea el código";
+    if (materia) return; // conserva su propio texto de ayuda
+    $("codigoInput").placeholder = terminada ?"📸 Escanea el código (el SKU se escribe en la tabla)" : "📸 Escanea el código";
   }
 
   /**
@@ -229,6 +235,7 @@
     var faltan = [["parejaSelect", "una pareja"], ["conteoSelect", "un conteo"], ["zonaSelect", "una zona"]]
       .find(function (x) { return !$(x[0]).value; });
     if (faltan) { avisar("Selecciona " + faltan[1]); return; }
+    if (materia) { escanearMateria(codigo); return; }
     if (!tallaValida(codigo)) { avisar(MENSAJE_TALLA); $("codigoInput").select(); return; }
     var texto = $("cantidadInput").value.trim().replace(",", ".") || "1";
     var cantidad = Number(texto);
@@ -244,6 +251,33 @@
     guardarCola(cola);
     $("codigoInput").value = "";
     $("cantidadInput").value = "";
+    $("codigoInput").focus();
+    enviarCola();
+  }
+
+  // Materia Prima: se escanea el código y luego se escribe la cantidad.
+  function escanearMateria(codigo) {
+    var unidad = $("unidadSelect").value;
+    if (!unidad) { avisar("Selecciona la unidad de medida"); $("unidadSelect").focus(); return; }
+    var texto = $("cantidadInput").value.trim().replace(",", ".");
+    if (!texto) { $("cantidadInput").focus(); return; } // falta la cantidad: se espera
+    if (!/^\d+(\.\d{1,3})?$/.test(texto) || !(Number(texto) > 0)) {
+      avisar("Cantidad inválida: usa un número mayor a 0 con hasta 3 decimales");
+      $("cantidadInput").select();
+      return;
+    }
+    var cola = leerCola();
+    cola.push({ zona: $("zonaSelect").value, textoZona: $("zonaSelect").selectedOptions[0].text,
+      textoPareja: $("parejaSelect").selectedOptions[0].text, datos: {
+      uuid: uuid(), id_pareja: Number($("parejaSelect").value),
+      conteo: Number($("conteoSelect").value), codigo: codigo, cantidad: texto,
+      unidad: unidad, talla: $("tallaInput").value.trim(),
+    } });
+    guardarCola(cola);
+    // La unidad se conserva para la siguiente lectura; lo demás se limpia.
+    $("codigoInput").value = "";
+    $("cantidadInput").value = "";
+    $("tallaInput").value = "";
     $("codigoInput").focus();
     enviarCola();
   }
@@ -281,7 +315,8 @@
           (f.sku ? escapeHtml(f.referencia) : "Escribe el SKU") + "</span>";
         if (!f.sku) clase = ' class="fila-pendiente"';
       }
-      return "<tr" + clase + ' data-referencia="' + escapeHtml(f.referencia) + '"><td>' + cod + "</td><td>" + celdaSku + "</td><td>" + celdaRefHtml +
+      var celdas = materia ? [cod, sku] : [cod, celdaSku, celdaRefHtml];
+      return "<tr" + clase + ' data-referencia="' + escapeHtml(f.referencia) + '"><td>' + celdas.join("</td><td>") +
         "</td><td>" + escapeHtml(f.talla) + "</td><td><strong>" + Number(f.cantidad) + "</strong></td><td>" +
         '<button data-editar="' + cod + '" data-sku="' + sku + '" data-cantidad="' + Number(f.cantidad) + '" aria-label="Editar ' + cod + '">✏️</button>' +
         '<button data-borrar="' + cod + '" data-sku="' + sku + '" aria-label="Eliminar ' + cod + '">🗑️</button></td></tr>';
@@ -302,6 +337,7 @@
   function datosActuales(codigo, sku) {
     var d = { uuid: uuid(), id_pareja: Number($("parejaSelect").value), conteo: Number($("conteoSelect").value), codigo: codigo };
     if (esTerminada()) d.sku = sku;
+    if (materia) d.unidad = sku; // en Materia Prima la unidad identifica la fila
     return d;
   }
 
@@ -401,8 +437,13 @@
     cargarLecturas();
   }
   async function cargarInventarios(elegir) {
-    var lista = await api("/inventarios");
+    var lista = await api("/inventarios?tipo=" + TIPO);
     opciones($("inventarioSelect"), "📋 Inventario", lista);
+    // Cada pantalla muestra solo sus inventarios: uno creado en Producción no sale aquí.
+    if (!lista.length && materia) {
+      mostrarToast("No hay inventarios de Materia Prima. Un administrador debe crearlo en esta pantalla (/materia), " +
+        "no en Inventario Producción.", "warning");
+    }
     var id = String(elegir || localStorage.getItem(CLAVE_INV) || "");
     if (lista.some(function (x) { return String(x.id) === id; })) $("inventarioSelect").value = id;
     await cargarListas();
@@ -415,9 +456,10 @@
     var inv = $("inventarioSelect").value;
     try {
       if (b.id === "btnInventario") {
-        var nombre = prompt("Nombre del inventario:");
+        var nombre = prompt("Nombre del nuevo inventario de " + (materia ? "MATERIA PRIMA" : "PRODUCCIÓN") + ":");
         if (!nombre) return;
-        var nuevo = await api("/inventarios", cuerpo("POST", { nombre: nombre }));
+        var nuevo = await api("/inventarios", cuerpo("POST", { nombre: nombre, tipo: TIPO }));
+        mostrarToast("Inventario de " + (materia ? "Materia Prima" : "Producción") + " creado: " + nombre, "success");
         localStorage.setItem(CLAVE_INV, nuevo.id);
         return await cargarInventarios(nuevo.id);
       }
@@ -450,7 +492,7 @@
     try {
       var r = await fetch(window.__API_BASE__ + "/invprod/zonas/" + z.value + "/exportar?conteo=" + c);
       if (!r.ok) throw new Error((await r.json()).message);
-      descargarBlob(await r.blob(), "Produccion_" + z.selectedOptions[0].text.replace(/[^\p{L}\p{N}]+/gu, "_") + "_Conteo" + c + ".xlsx");
+      descargarBlob(await r.blob(), (materia ? "MateriaPrima_" : "Produccion_") + z.selectedOptions[0].text.replace(/[^\p{L}\p{N}]+/gu, "_") + "_Conteo" + c + ".xlsx");
     } catch (e) { avisar(e); return; }
     // Exportado: la pantalla queda limpia para la siguiente zona.
     // Las lecturas siguen guardadas en el servidor para el validador.
@@ -466,9 +508,16 @@
   $("codigoInput").addEventListener("keydown", function (e) {
     if (e.key === "Enter") { e.preventDefault(); escanear(); }
   });
+  // Materia Prima: Enter en la cantidad registra la lectura.
+  if (materia) {
+    $("cantidadInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); escanear(); }
+    });
+  }
   $("codigoInput").addEventListener("input", function () {
     // Hay códigos de 14 números: se espera a que el lector termine de escribir.
     clearTimeout(pausa);
+    if (materia) return; // aquí siempre falta la cantidad: se registra con Enter
     if (new RegExp("^\\d{" + LARGO_AUTOMATICO + ",}$").test($("codigoInput").value.trim())) pausa = setTimeout(escanear, 400);
   });
   $("inventarioSelect").addEventListener("change", function () {

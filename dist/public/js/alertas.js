@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 function redirigir(selectId) {
     const selectElement = document.getElementById(selectId);
     if (!selectElement) return;

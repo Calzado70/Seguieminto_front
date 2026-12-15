@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 /* ============================================================
  * SKU INFORMATIVO COMPARTIDO (inventario)
  *

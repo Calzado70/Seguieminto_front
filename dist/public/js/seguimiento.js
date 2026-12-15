@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 let movimientosCompletos = [];
 let paginaActual = 1;
 let registrosPorPagina = 10;

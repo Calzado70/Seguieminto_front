@@ -1,0 +1,12 @@
+/* Gian Carlos ADSO */
+/* Administrador del Validador. Complementa importar.css y validador.zonas.css. */
+.av-tabla td { vertical-align: middle; }
+.av-tabla tr.av-actual { background: #f1f7f3; }
+.av-chip { display: inline-block; padding: .2rem .65rem; border-radius: 99px; font-size: .8rem; font-weight: 700; }
+.av-chip[data-e="ABIERTO"], .av-chip[data-e="PENDIENTE"] { background: #dbe7ff; color: #173b8f; }
+.av-chip[data-e="CERRADO"] { background: #fde0e2; color: #8c1420; }
+.av-chip[data-e="VALIDADA"] { background: #d6f2de; color: #12572a; }
+.av-nota { max-width: 22rem; white-space: pre-wrap; font-size: .85rem; }
+.av-acciones { display: flex; flex-wrap: wrap; gap: .4rem; }
+.av-acciones .btn { padding: .35rem .7rem; font-size: .8rem; }
+.av-tabla button:disabled { opacity: .45; cursor: not-allowed; }

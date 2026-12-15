@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 /* ============================================================
    TROST — Notificaciones unificadas (Fase 3.4)
    Un solo sistema de toasts + diálogos accesibles.

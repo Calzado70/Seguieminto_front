@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 import { Router } from "express";
 import { crear_bodegas, 
     entrega, 
@@ -24,7 +24,8 @@ import { crear_bodegas,
     consumoTerminadaCompleto,
     importacion,
     productos,
-    validador_zonas
+    validador_zonas,
+    admin_validador
   } from "../controllers/home.controller.js";
 
 const rutaHome = Router();
@@ -69,6 +70,7 @@ rutaHome.get("/productos", productos);
 
 //Validador por zonas
 rutaHome.get("/validador-zonas", validador_zonas);
+rutaHome.get("/admin-validador", admin_validador);
 
 
 rutaHome.get("/inventario", inventario_view);

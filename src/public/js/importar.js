@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 /* ============================================================
  * importar.js — Carga masiva de datos (Fase 5)
  *

@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 export const login = (req, res) => {
     res.render("views.login.ejs");
 }
@@ -99,8 +99,10 @@ export const archivo_plano = (req, res) => {
     res.render("./proyectos flash/views.entrega.archivoplano.ejs");
 }
 
+// /materia muestra Inventario Producción en modo Materia Prima: unidad, talla libre y 3 decimales.
+// La vista anterior sigue en "proyectos flash/views.inventario_materia_prima.ejs" por si se vuelve a ella.
 export const materia  = (req, res) => {
-    res.render("./proyectos flash/views.inventario_materia_prima.ejs");
+    res.render("views.inventario.produccion.ejs", { modo: "materia" });
 }
 
 
@@ -114,4 +116,9 @@ export const inventario_produccion = (req, res) => {
 
 export const validador_zonas = (req, res) => {
     res.render("views.validador.zonas.ejs");
+}
+
+// Abrir y cerrar inventarios, y reactivar zonas validadas.
+export const admin_validador = (req, res) => {
+    res.render("views.admin.validador.ejs");
 }

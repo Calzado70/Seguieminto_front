@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 // Variables globales para paginación
 let historialCompleto = [];
 let paginaActual = 1;

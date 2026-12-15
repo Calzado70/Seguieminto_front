@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 import server from "./server.js"
 
 server.listen(server.get("port"), ()=>{

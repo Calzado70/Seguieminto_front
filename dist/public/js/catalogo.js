@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 let productos = [];
 let editando = null;
 let paginaActual = 1;

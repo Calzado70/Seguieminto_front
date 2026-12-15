@@ -1,13 +1,15 @@
 <%# Gian Carlos ADSO %>
-<%# /inicial usa esta misma vista con modo 'inicial': sin zonas TERMINADA. %>
+<%# /inicial usa esta vista con modo 'inicial' (sin zonas TERMINADA) y /materia con modo 'materia'. %>
 <% var esInicial = typeof modo !== 'undefined' && modo === 'inicial'; %>
-<% var titulo = esInicial ? 'Inventario Inicial' : 'Inventario Producción'; %>
+<% var esMateria = typeof modo !== 'undefined' && modo === 'materia'; %>
+<% var titulo = esMateria ? 'Inventario Materia Prima' : esInicial ? 'Inventario Inicial' : 'Inventario Producción'; %>
+<% var unidades = ['C24', 'CM', 'CM3', 'DCM', 'GAL', 'GRS', 'GURE', 'KILO', 'LT', 'MM', 'MTS', 'PAQ', 'PAR', 'TON', 'UND']; %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <%- include('partials/head', { title: titulo + ' | Trost', css: ['/css/inventario.inicial.css', '/css/inventario.produccion.css'] }) %>
 </head>
-<body<%= esInicial ? ' data-sin-terminadas' : '' %>>
+<body<%= esInicial ? ' data-sin-terminadas' : '' %><%= esMateria ? ' data-modo=materia' : '' %>>
   <div class="app">
     <header class="topbar">
       <img src="/img/Trost_blanco.png" class="logo" alt="Trost" />
@@ -31,8 +33,18 @@
             </select>
             <select class="input" id="zonaSelect" aria-label="Zona"></select>
             <p class="estado-zona" id="estadoZona"></p>
+            <% if (esMateria) { %>
+            <select class="input" id="unidadSelect" aria-label="Unidad de medida">
+              <option value="">📏 Unidad de medida</option>
+              <% unidades.forEach(function (u) { %><option value="<%= u %>"><%= u %></option><% }); %>
+            </select>
+            <input type="text" class="input" id="tallaInput" placeholder="Talla (opcional)" maxlength="10" autocomplete="off" aria-label="Talla" />
+            <input type="text" class="input highlight" id="codigoInput" placeholder="📸 Escanea el código y presiona Enter" autocomplete="off" aria-label="Código" />
+            <input type="text" inputmode="decimal" class="input" id="cantidadInput" placeholder="Cantidad (hasta 3 decimales) y Enter" aria-label="Cantidad" />
+            <% } else { %>
             <input type="text" class="input highlight" id="codigoInput" placeholder="📸 Escanea el código" autocomplete="off" aria-label="Código" />
             <input type="text" inputmode="decimal" class="input" id="cantidadInput" placeholder="Cantidad (si no escribes, es 1)" aria-label="Cantidad" />
+            <% } %>
           </div>
           <p class="pendientes" id="pendientes" role="status" hidden></p>
           <div class="pendientes" id="rechazadas" hidden>
@@ -54,7 +66,11 @@
         </p>
         <div class="table-wrapper">
           <table>
+            <% if (esMateria) { %>
+            <thead><tr><th>Código</th><th>Unidad</th><th>Talla</th><th>Cantidad</th><th>Acciones</th></tr></thead>
+            <% } else { %>
             <thead><tr><th>Código</th><th>SKU</th><th>Referencia</th><th>Talla</th><th>Cantidad</th><th>Acciones</th></tr></thead>
+            <% } %>
             <tbody id="tablaProductos"></tbody>
           </table>
         </div>
@@ -65,7 +81,7 @@
         <div class="table-header">
           <h2>Administrar</h2>
           <button type="button" class="btn-claro" id="btnInventario">
-            <i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo inventario
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo inventario <%= esMateria ? 'de Materia Prima' : '' %>
           </button>
         </div>
         <div class="admin-grid">

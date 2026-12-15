@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 let currentPage = 1;
 const recordsPerPage = 5;
 let allUsers = [];

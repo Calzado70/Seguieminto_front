@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 // Variables globales
 let bodegaActual = {};
 

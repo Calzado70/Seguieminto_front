@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 /* ============================================================
  * productos.js — Listado de la tabla `productos`
  *

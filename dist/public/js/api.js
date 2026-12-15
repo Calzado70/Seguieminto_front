@@ -1,4 +1,4 @@
-/* Tu nueva firma */
+/* Gian ADSO */
 /* ============================================================
  * api.js — Cliente HTTP único del frontend (Fase 4.1)
  *

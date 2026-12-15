@@ -57,6 +57,7 @@
             <option value="" selected disabled>Importar</option>
             <option value="/importar">Carga masiva</option>
             <option value="/validador-zonas">Validador de Inventario por Zonas</option>
+            <option value="/admin-validador">Administrador del Validador</option>
           </select>
           <i class="fas fa-chevron-down dropdown-icon"></i>
         </div>
@@ -67,7 +68,7 @@
       <section class="import-section">
         <div class="section-header">
           <h2><i class="fas fa-clipboard-check"></i> Validador de Inventario por Zonas</h2>
-          <p class="section-subtitle"><a href="/inventario-produccion">Ir a Inventario Producción</a></p>
+          <p class="section-subtitle"><a href="/inventario-produccion">Ir a Inventario Producción</a> · <a href="/materia">Ir a Inventario de Materia Prima</a></p>
         </div>
 
         <div class="import-card">
@@ -81,7 +82,7 @@
 
         <div class="import-card">
           <div class="card-title"><span class="step-num">2</span> Carga los dos conteos</div>
-          <p class="vz-nota">Acepta el Excel de Inventario Producción o el de Inventario Inicial. Del de Inventario Inicial se toman solo las filas cuya zona se llama igual que la zona escogida.</p>
+          <p class="vz-nota">Acepta el Excel de Inventario Producción, de Materia Prima o el de Inventario Inicial. Del de Inventario Inicial se toman solo las filas cuya zona se llama igual que la zona escogida.</p>
           <div class="vz-fila">
             <label>Archivo Conteo 1 <input type="file" id="archivo1" accept=".xlsx"><small id="cargado1"></small></label>
             <label>Archivo Conteo 2 <input type="file" id="archivo2" accept=".xlsx"><small id="cargado2"></small></label>
@@ -107,7 +108,7 @@
           <div id="bloqueDif" hidden>
             <div class="tabla-scroll">
               <table class="vz-tabla">
-                <thead><tr><th>Código de barras</th><th>SKU</th><th>Talla</th><th>Conteo 1</th><th>Conteo 2</th><th>Diferencia</th><th>Motivo</th><th>Reconteos</th></tr></thead>
+                <thead><tr><th>Código de barras</th><th id="colSku">SKU</th><th>Talla</th><th>Conteo 1</th><th>Conteo 2</th><th>Diferencia</th><th>Motivo</th><th>Reconteos</th></tr></thead>
                 <tbody id="dif"></tbody>
               </table>
             </div>
