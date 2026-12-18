@@ -25,7 +25,8 @@ import { crear_bodegas,
     importacion,
     productos,
     validador_zonas,
-    admin_validador
+    admin_validador,
+    alerta
   } from "../controllers/home.controller.js";
 
 const rutaHome = Router();
@@ -71,6 +72,7 @@ rutaHome.get("/productos", productos);
 //Validador por zonas
 rutaHome.get("/validador-zonas", validador_zonas);
 rutaHome.get("/admin-validador", admin_validador);
+rutaHome.get("/alerta", alerta);
 
 
 rutaHome.get("/inventario", inventario_view);

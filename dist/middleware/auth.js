@@ -18,10 +18,18 @@
 
 const BACKEND_URL = (process.env.BACKEND_URL || "http://localhost:4000").replace(
   /\/+$/,
-  ""
+  ""  
 );
 
-const RUTAS_PUBLICAS = new Set(["/", "/login"]);
+import {
+  RUTAS_PUBLICAS, esRutaProtegida, rolPuede, menuDeRol, inicioDeRol, normalizar,
+} from "../config/permisos.js";
+import rutaHome from "../routes/ruta.home.js";
+
+// "¿Existe esta página?" lo responde el propio router de Express, con su misma
+// forma de comparar rutas. Así una página nueva que olviden poner en
+// permisos.js pide sesión igual (queda como "cualquier autenticado").
+const rutaRegistrada = (path) => rutaHome.stack.some((capa) => capa.route && capa.match(path));
 
 // Token -> { expiraEn, usuario }
 const cache = new Map();
@@ -81,7 +89,9 @@ async function validarConBackend(token) {
 }
 
 export function requiereAutenticacion(req, res, next) {
-  if (RUTAS_PUBLICAS.has(req.path)) return next();
+  if (RUTAS_PUBLICAS.has(normalizar(req.path))) return next();
+  // Una ruta que no existe sigue de largo hasta el 404, sin pasar por el login.
+  if (!esRutaProtegida(req.path) && !rutaRegistrada(req.path)) return next();
 
   const token = obtenerToken(req);
 
@@ -98,6 +108,18 @@ export function requiereAutenticacion(req, res, next) {
       }
 
       req.usuario = entrada.usuario;
+      res.locals.usuario = entrada.usuario;
+      res.locals.menu = menuDeRol(entrada.usuario?.rol);
+      res.locals.inicio = inicioDeRol(entrada.usuario?.rol);
+      res.locals.rutaActual = normalizar(req.path);
+
+      // Backend sin poder verificar (429/5xx): se deja pasar como antes;
+      // cada API protegida vuelve a revisar el rol.
+      if (entrada.degradado) return next();
+
+      if (!rolPuede(req.path, entrada.usuario?.rol)) {
+        return res.status(403).render("views.error.403.ejs");
+      }
       next();
     })
     .catch(() => res.redirect("/login"));

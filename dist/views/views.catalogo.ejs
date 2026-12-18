@@ -3,152 +3,13 @@
 <html lang="es">
 
 <head>
-    <%- include('partials/head', { title: 'Administrar Catálogo | Trost', css: ['/css/catalogo.css'], auth: false }) %>
+    <%- include('partials/head', { title: 'Administrar Catálogo | Trost', css: ['/css/catalogo.css', '/css/menu.css'], auth: false }) %>
 </head>
 
 <body>
-    <!-- NAVBAR -->
-    <nav class="navbar">
-
-        <div class="navbar-logo">
-            <img src="/img/Trost_blanco.png" alt="Trost">
-        </div>
-
-        <div class="sidebar-nav">
-
-            <div class="nav-section">
-                <h3 class="nav-section-title">USUARIOS</h3>
-
-                <select class="nav-select" onchange="navegar(this)">
-                    <option value="">Usuarios</option>
-                    <option value="/usuario">
-                        Admin-usuario
-                    </option>
-                </select>
-
-            </div>
-
-
-            <div class="nav-section">
-
-                <h3 class="nav-section-title">BODEGAS</h3>
-
-                <select class="nav-select" onchange="navegar(this)">
-
-                    <option value="">
-                        Bodegas
-                    </option>
-
-                    <option value="/crear_bodega">
-                        Crear Bodegas
-                    </option>
-
-                    <option value="/seguimiento">
-                        Seguimiento Bodega
-                    </option>
-
-<option value="/inventario">
-                        Inventario de Bodegas
-                    </option>
-
-                    <option value="/ajustar-inventario">
-                        Ajuste de Inventario
-                    </option>
-
-                    <option value="/catalogo">
-                        Catálogo de productos
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <div class="nav-section">
-
-                <h3 class="nav-section-title">
-                    PRODUCTOS
-                </h3>
-
-                <select class="nav-select" onchange="navegar(this)">
-
-                    <option value="">
-                        Productos
-                    </option>
-
-                    <option value="/productos">
-                        Lista de productos
-                    </option>
-
-                    <option value="/caracteristicas">
-                        Características
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <div class="nav-section">
-
-                <h3 class="nav-section-title">
-                    HISTORIAL
-                </h3>
-
-                <select class="nav-select" onchange="navegar(this)">
-
-                    <option value="">
-                        Historial
-                    </option>
-
-                    <option value="/historial">
-                        Lista de Historial
-                    </option>
-
-                    <option value="/logistica">
-                        Producto en Logística
-                    </option>
-
-                    <option value="/consumo-terminada-completo">
-                        Consumo a Terminada Completo
-                    </option>
-
-                </select>
-
-            </div>
-
-            <div class="nav-section">
-
-                <h3 class="nav-section-title">
-                    IMPORTAR
-                </h3>
-
-                <select class="nav-select" onchange="if (this.value) window.location.href = this.value">
-
-                    <option value="">
-                        Importar
-                    </option>
-
-                    <option value="/importar">
-                        Carga masiva
-                    </option>
-
-                    <option value="/validador-zonas">
-                        Validador de Inventario por Zonas
-                    </option>
-                    <option value="/admin-validador">
-                        Administrador del Validador
-                    </option>
-
-                </select>
-
-            </div>
-
-
-        </div>
-
-
-    </nav>
+<div class="ui-layout">
+<%- include('partials/menu') %>
+<main class="ui-contenido">
 
     <div class="container">
         <!-- Header mejorado -->
@@ -197,7 +58,7 @@
 
             <!-- Tabla con diseño moderno -->
             <div class="table-container">
-                <table>
+                <table class="ui-tarjetas">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -301,6 +162,9 @@
         </div>
     </div>
 
+</main>
+</div>
+
     <script>
 
 function navegar(select){
@@ -314,6 +178,8 @@ function navegar(select){
 }
 
 </script>
+    <script src="/js/menu.js"></script>
+    <script src="/js/ui-tablas.js"></script>
     <script src="/js/catalogo.js"></script>
 </body>
 

@@ -18,8 +18,8 @@
   // Una sola cola por equipo: se envía con o sin sesión.
   var CLAVE_COLA = "invprod_pendientes_equipo";
   var CLAVE_RECH = "invprod_rechazadas_equipo";
-  // /materia usa esta pantalla para Materia Prima: unidad fija por código,
-  // talla libre, cantidades con hasta 3 decimales y sin la regla de talla 33-48.
+  // /materia usa esta pantalla para Materia Prima: los datos del producto salen del
+  // catálogo, cantidades con hasta 3 decimales y sin la regla de talla 33-48.
   var materia = document.body.dataset.modo === "materia";
   var TIPO = materia ? "MATERIA_PRIMA" : "PRODUCCION";
   var CLAVE_INV = materia ? "invprod_inventario_mp" : "invprod_inventario";
@@ -66,7 +66,6 @@
     $("listaRechazadas").innerHTML = lista.map(function (x) {
       var partes = [x.datos.codigo];
       if (x.datos.sku) partes.push("SKU " + x.datos.sku);
-      if (x.datos.unidad) partes.push(x.datos.unidad);
       return "<li><span>" + escapeHtml(partes.concat(["cantidad " + x.datos.cantidad, x.textoZona, x.textoPareja,
         "Conteo " + x.datos.conteo, x.motivo]).join(" · ")) +
         '</span><button type="button" data-uuid="' + escapeHtml(x.datos.uuid) + '">Ya la anoté</button></li>';
@@ -235,7 +234,7 @@
     var faltan = [["parejaSelect", "una pareja"], ["conteoSelect", "un conteo"], ["zonaSelect", "una zona"]]
       .find(function (x) { return !$(x[0]).value; });
     if (faltan) { avisar("Selecciona " + faltan[1]); return; }
-    if (materia) { escanearMateria(codigo); return; }
+    if (materia) { verProducto(); escanearMateria(codigo); return; }
     if (!tallaValida(codigo)) { avisar(MENSAJE_TALLA); $("codigoInput").select(); return; }
     var texto = $("cantidadInput").value.trim().replace(",", ".") || "1";
     var cantidad = Number(texto);
@@ -257,12 +256,14 @@
 
   // Materia Prima: se escanea el código y luego se escribe la cantidad.
   function escanearMateria(codigo) {
-    var unidad = $("unidadSelect").value;
-    if (!unidad) { avisar("Selecciona la unidad de medida"); $("unidadSelect").focus(); return; }
+    if (codigo.length < 3 || codigo.length > 50) { avisar("El código no es válido"); $("codigoInput").select(); return; }
     var texto = $("cantidadInput").value.trim().replace(",", ".");
-    if (!texto) { $("cantidadInput").focus(); return; } // falta la cantidad: se espera
-    if (!/^\d+(\.\d{1,3})?$/.test(texto) || !(Number(texto) > 0)) {
-      avisar("Cantidad inválida: usa un número mayor a 0 con hasta 3 decimales");
+    // Falta la cantidad: se espera. Si faltan datos del producto, se piden antes.
+    if (!texto) { (document.activeElement === $("cantidadInput") ? $("cantidadInput") : campoSiguiente()).focus(); return; }
+    var malo = camposManuales().find(function (x) { return pareceCodigo($(x.id).value, codigo); });
+    if (malo) { avisar(MENSAJE_CODIGO_EN_TEXTO); $(malo.id).select(); return; }
+    if (!/^\d+(\.\d{1,3})?$/.test(texto) || !(Number(texto) > 0) || Number(texto) > 1000000) {
+      avisar("Cantidad inválida: usa un número mayor a 0, hasta 1.000.000 y con máximo 3 decimales");
       $("cantidadInput").select();
       return;
     }
@@ -271,18 +272,165 @@
       textoPareja: $("parejaSelect").selectedOptions[0].text, datos: {
       uuid: uuid(), id_pareja: Number($("parejaSelect").value),
       conteo: Number($("conteoSelect").value), codigo: codigo, cantidad: texto,
-      unidad: unidad, talla: $("tallaInput").value.trim(),
     } });
+    camposManuales().forEach(function (x) {
+      var valor = $(x.id).value.trim();
+      if (valor) cola[cola.length - 1].datos[x.campo] = valor;
+    });
     guardarCola(cola);
-    // La unidad se conserva para la siguiente lectura; lo demás se limpia.
     $("codigoInput").value = "";
     $("cantidadInput").value = "";
-    $("tallaInput").value = "";
+    verProducto();
     $("codigoInput").focus();
     enviarCola();
   }
 
+  // Muestra el producto del catálogo antes de escribir la cantidad. Solo informa:
+  // al registrar, el servidor vuelve a consultarlo. Sin red se puede seguir contando.
+  var codigoVisto = "";
+
+  // Referencia y descripción: se habilitan solo si el producto no las tiene.
+  var MANUALES = [{ id: "referenciaInput", campo: "referencia" }, { id: "descripcionInput", campo: "descripcion" }];
+  var MENSAJE_CODIGO_EN_TEXTO = "Eso parece un código de barras, no una referencia o descripción. Corrígelo o déjalo vacío.";
+  var codigoManual = ""; // código al que pertenecen los campos que están a la vista
+  function camposManuales() { return MANUALES.filter(function (x) { return !$(x.id).hidden; }); }
+  function pareceCodigo(texto, codigo) {
+    var t = texto.trim().toUpperCase();
+    return !!t && (t === codigo || /^\d{12,}$/.test(t));
+  }
+  function campoSiguiente() {
+    var falta = camposManuales().find(function (x) { return !$(x.id).value.trim(); });
+    return $(falta ? falta.id : "cantidadInput");
+  }
+  function pintarManuales(codigo, r) {
+    var mismo = codigo === codigoManual;
+    codigoManual = codigo;
+    MANUALES.forEach(function (x) {
+      var input = $(x.id), editable = !!r && (r.editables || []).indexOf(x.campo) !== -1;
+      // Si es el mismo código, se respeta lo que ya se estaba escribiendo.
+      if (!(mismo && editable && !input.hidden)) input.value = editable && r[x.campo] !== "N/A" ? r[x.campo] : "";
+      input.hidden = !editable;
+    });
+  }
+
+  async function verProducto() {
+    var codigo = $("codigoInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var zona = $("zonaSelect").value, llave = codigo + "|" + zona;
+    if (llave === codigoVisto) return;
+    codigoVisto = llave;
+    if (codigo !== codigoManual) pintarManuales(codigo, null);
+    var p = $("productoLeido");
+    p.className = "producto-leido";
+    p.textContent = "";
+    if (codigo.length < 3) return;
+    var r;
+    try { r = await api("/materia/productos/" + codigo + "?zona=" + zona); }
+    catch (e) { if (llave === codigoVisto) codigoVisto = ""; return; }
+    if (llave !== codigoVisto || !r || !r.codigo) return; // ya se escaneó otro
+    if (r.enCatalogo) {
+      p.classList.add("encontrado");
+      p.textContent = [r.referencia, r.descripcion, "Talla " + r.talla, "UM " + r.sku].join(" · ");
+    } else {
+      p.classList.add("no-encontrado");
+      p.textContent = "No está en el catálogo.";
+    }
+    pintarManuales(codigo, r);
+    var faltan = camposManuales().filter(function (x) { return !$(x.id).value.trim(); });
+    if (faltan.length) {
+      p.classList.remove("encontrado");
+      p.classList.add("no-encontrado");
+      p.textContent += (r.enCatalogo ? " — Falta un dato: escríbelo" : " Escribe la referencia y la descripción") +
+        ", o sigue con la cantidad y queda en N/A.";
+    }
+    // Ya se había pasado a la cantidad esperando la respuesta, y aún no se ha escrito nada.
+    if (document.activeElement === $("cantidadInput") && !$("cantidadInput").value) campoSiguiente().focus();
+  }
+
+  // ---------- UM Compra editable ----------
+  var unidades = [];
+  async function cargarUnidades() { unidades = (await api("/materia/unidades")) || []; }
+  function celdaUnidad(codigo, um) {
+    var lista = unidades.indexOf(um) === -1 ? [um].concat(unidades) : unidades;
+    return '<select class="select-ref select-um" data-codigo="' + codigo + '" aria-label="UM Compra de ' + codigo + '">' +
+      lista.map(function (u) {
+        return '<option value="' + escapeHtml(u) + '"' + (u === um ? " selected" : "") + ">" + escapeHtml(u) + "</option>";
+      }).join("") + "</select>";
+  }
+  async function guardarUnidad(select) {
+    select.disabled = true;
+    try {
+      await api("/zonas/" + $("zonaSelect").value + "/lecturas/unidad",
+        cuerpo("PUT", { codigo: select.dataset.codigo, unidad: select.value }));
+      mostrarToast("UM Compra de " + select.dataset.codigo + " guardada: " + select.value + ". Vale para todo el inventario.", "success");
+    } catch (e) { avisar(e); }
+    cargarLecturas(); // muestra lo que quedó guardado, también si falló
+  }
+
+  // ---------- Referencia y descripción editables en la tabla ----------
+  function celdaProducto(f, campo, nombre) {
+    var valor = f[campo] === "N/A" ? "" : f[campo];
+    if ((f.editables || []).indexOf(campo) === -1) return escapeHtml(f[campo]);
+    return '<input type="text" class="input-producto" autocomplete="off" maxlength="' + (campo === "referencia" ? 150 : 200) +
+      '" placeholder="Escribe la ' + nombre + '" value="' + escapeHtml(valor) + '" data-anterior="' + escapeHtml(valor) +
+      '" data-codigo="' + escapeHtml(f.codigo) + '" data-campo="' + campo + '" aria-label="' +
+      nombre.charAt(0).toUpperCase() + nombre.slice(1) + " de " + escapeHtml(f.codigo) + '" />';
+  }
+  // Se guarda al salir del campo. Si falla, lo escrito queda en pantalla.
+  async function guardarProducto(input) {
+    var valor = input.value.replace(/\s+/g, " ").trim().toUpperCase();
+    if (input.dataset.enviando || valor === input.dataset.anterior) return;
+    if (pareceCodigo(valor, input.dataset.codigo)) { avisar(MENSAJE_CODIGO_EN_TEXTO); return; }
+    var datos = { codigo: input.dataset.codigo };
+    datos[input.dataset.campo] = valor;
+    input.dataset.enviando = "1";
+    try {
+      await api("/zonas/" + $("zonaSelect").value + "/lecturas/producto", cuerpo("PUT", datos));
+    } catch (e) {
+      delete input.dataset.enviando;
+      avisar(e);
+      return;
+    }
+    mostrarToast("Guardado para " + input.dataset.codigo + " en todo el inventario.", "success");
+    cargarLecturas();
+  }
+
+  // ---------- Catálogo (administrador) ----------
+  async function verCatalogo() {
+    var r = await api("/materia/catalogo");
+    $("catalogoEstado").textContent = r.productos
+      ? r.productos + " productos. Última actualización: " + new Date(r.actualizado).toLocaleString("es-CO")
+      : "El catálogo está vacío: todos los productos se registrarán con N/A hasta que lo importes.";
+  }
+  async function importarCatalogo() {
+    var input = $("catalogoArchivo"), archivo = input.files[0];
+    if (!archivo) return;
+    if (!/\.xlsx$/i.test(archivo.name)) { avisar("Selecciona un archivo Excel .xlsx"); input.value = ""; return; }
+    if (archivo.size > 5 * 1024 * 1024) { avisar("El archivo pesa más de 5 MB."); input.value = ""; return; }
+    if (!confirm("¿Importar el catálogo desde " + archivo.name + "?")) { input.value = ""; return; }
+    input.disabled = true;
+    $("catalogoEstado").textContent = "Importando…";
+    try {
+      var r = await api("/materia/catalogo", { method: "POST", timeout: 60000, body: archivo,
+        headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } });
+      mostrarToast("Catálogo importado: " + r.nuevos + " nuevos, " + r.actualizados + " actualizados y " +
+        r.sinCambios + " sin cambios.", "success");
+      if (r.numericos) {
+        mostrarToast(r.numericos + " código(s) venían como número y no como texto. Si empezaban por cero, Excel se lo quitó: revísalos.", "warning");
+      }
+    } catch (e) { avisar(e); }
+    input.value = "";
+    input.disabled = false;
+    codigoVisto = "";
+    try { await verCatalogo(); await cargarUnidades(); } catch (e) { avisar(e); }
+    cargarLecturas();
+  }
+
   // ---------- Tabla ----------
+  function botones(cod, sku, cantidad) {
+    return '<button data-editar="' + cod + '" data-sku="' + sku + '" data-cantidad="' + Number(cantidad) + '" aria-label="Editar ' + cod + '">✏️</button>' +
+      '<button data-borrar="' + cod + '" data-sku="' + sku + '" aria-label="Eliminar ' + cod + '">🗑️</button>';
+  }
+  var pintando = false;
   async function cargarLecturas() {
     var mio = ++turno;
     var z = $("zonaSelect").value, c = $("conteoSelect").value, p = $("parejaSelect").value;
@@ -302,9 +450,11 @@
     $("totalProductos").textContent = filas.length;
     // Si alguien está escribiendo un SKU, no se le borra al recargar la tabla.
     var activo = document.activeElement;
-    var escribiendo = activo && activo.classList.contains("input-sku") && !activo.dataset.enviando
-      ? { codigo: activo.dataset.codigo, anterior: activo.dataset.anterior, valor: activo.value } : null;
+    var escribiendo = activo && (activo.classList.contains("input-sku") || activo.classList.contains("input-producto")) && !activo.dataset.enviando
+      ? { codigo: activo.dataset.codigo, anterior: activo.dataset.anterior, campo: activo.dataset.campo, valor: activo.value,
+        desde: activo.selectionStart, hasta: activo.selectionEnd } : null;
     var terminada = esTerminada();
+    pintando = true; // quitar el campo activo no cuenta como salir de él
     $("tablaProductos").innerHTML = filas.map(function (f) {
       var cod = escapeHtml(f.codigo), sku = escapeHtml(f.sku);
       var celdaSku = sku, celdaRefHtml = escapeHtml(f.referencia), clase = "";
@@ -315,20 +465,26 @@
           (f.sku ? escapeHtml(f.referencia) : "Escribe el SKU") + "</span>";
         if (!f.sku) clase = ' class="fila-pendiente"';
       }
-      var celdas = materia ? [cod, sku] : [cod, celdaSku, celdaRefHtml];
+      if (materia) {
+        return "<tr><td>" + [cod, celdaProducto(f, "referencia", "referencia"), celdaProducto(f, "descripcion", "descripción"), escapeHtml(f.talla), celdaUnidad(cod, f.sku),
+          "<strong>" + Number(f.cantidad) + "</strong>", escapeHtml(zonaActual().nombre), botones(cod, sku, f.cantidad)].join("</td><td>") + "</td></tr>";
+      }
+      var celdas = [cod, celdaSku, celdaRefHtml];
       return "<tr" + clase + ' data-referencia="' + escapeHtml(f.referencia) + '"><td>' + celdas.join("</td><td>") +
         "</td><td>" + escapeHtml(f.talla) + "</td><td><strong>" + Number(f.cantidad) + "</strong></td><td>" +
-        '<button data-editar="' + cod + '" data-sku="' + sku + '" data-cantidad="' + Number(f.cantidad) + '" aria-label="Editar ' + cod + '">✏️</button>' +
-        '<button data-borrar="' + cod + '" data-sku="' + sku + '" aria-label="Eliminar ' + cod + '">🗑️</button></td></tr>';
+        botones(cod, sku, f.cantidad) + "</td></tr>";
     }).join("");
+    pintando = false;
     if (escribiendo) {
-      var mismo = Array.prototype.find.call($("tablaProductos").querySelectorAll(".input-sku"), function (x) {
-        return x.dataset.codigo === escribiendo.codigo && x.dataset.anterior === escribiendo.anterior;
+      var mismo = Array.prototype.find.call($("tablaProductos").querySelectorAll(".input-sku, .input-producto"), function (x) {
+        return x.dataset.codigo === escribiendo.codigo && x.dataset.campo === escribiendo.campo &&
+          (x.dataset.campo || x.dataset.anterior === escribiendo.anterior);
       });
       if (mismo) {
         mismo.value = escribiendo.valor;
         mismo.focus();
-        verReferencia(mismo);
+        if (escribiendo.campo) mismo.setSelectionRange(escribiendo.desde, escribiendo.hasta);
+        else verReferencia(mismo);
       }
     }
   }
@@ -337,7 +493,6 @@
   function datosActuales(codigo, sku) {
     var d = { uuid: uuid(), id_pareja: Number($("parejaSelect").value), conteo: Number($("conteoSelect").value), codigo: codigo };
     if (esTerminada()) d.sku = sku;
-    if (materia) d.unidad = sku; // en Materia Prima la unidad identifica la fila
     return d;
   }
 
@@ -352,11 +507,23 @@
   $("tablaProductos").addEventListener("keydown", function (ev) {
     if (ev.key !== "Enter") return;
     var t = ev.target;
+    if (t.classList.contains("input-producto")) { // pasa al otro dato si falta, o vuelve al código
+      ev.preventDefault();
+      var otro = Array.prototype.find.call(t.closest("tr").querySelectorAll(".input-producto"), function (x) {
+        return x !== t && !x.value.trim();
+      });
+      (t.value.trim() && otro ? otro : $("codigoInput")).focus();
+      return;
+    }
     if (t.classList.contains("input-sku")) { ev.preventDefault(); guardarSku(t); }
     if (t.classList.contains("select-ref")) { ev.preventDefault(); guardarSku(t.closest("tr").querySelector(".input-sku")); }
   });
+  $("tablaProductos").addEventListener("focusout", function (ev) {
+    if (!pintando && ev.target.isConnected && ev.target.classList.contains("input-producto")) guardarProducto(ev.target);
+  });
   $("tablaProductos").addEventListener("change", function (ev) {
     var t = ev.target;
+    if (t.classList.contains("select-um")) { guardarUnidad(t); return; }
     if (t.classList.contains("input-sku")) guardarSku(t);
     if (t.classList.contains("select-ref")) guardarSku(t.closest("tr").querySelector(".input-sku"));
   });
@@ -513,11 +680,22 @@
     $("cantidadInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); escanear(); }
     });
+    // Enter en referencia o descripción pasa al campo que sigue, aunque quede vacío.
+    MANUALES.forEach(function (x, i) {
+      $(x.id).addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        if (pareceCodigo($(x.id).value, codigoManual)) { avisar(MENSAJE_CODIGO_EN_TEXTO); $(x.id).select(); return; }
+        var sigue = MANUALES.slice(i + 1).find(function (y) { return !$(y.id).hidden; });
+        $(sigue ? sigue.id : "cantidadInput").focus();
+      });
+    });
   }
   $("codigoInput").addEventListener("input", function () {
     // Hay códigos de 14 números: se espera a que el lector termine de escribir.
     clearTimeout(pausa);
-    if (materia) return; // aquí siempre falta la cantidad: se registra con Enter
+    // Aquí siempre falta la cantidad: se registra con Enter. Solo se consulta el producto.
+    if (materia) { pausa = setTimeout(verProducto, 300); return; }
     if (new RegExp("^\\d{" + LARGO_AUTOMATICO + ",}$").test($("codigoInput").value.trim())) pausa = setTimeout(escanear, 400);
   });
   $("inventarioSelect").addEventListener("change", function () {
@@ -535,5 +713,10 @@
   $("enlaceValidador").hidden = !esAdmin;
   pintarCola();
   pintarRechazadas();
+  if (materia && esAdmin) {
+    $("catalogoArchivo").addEventListener("change", importarCatalogo);
+    verCatalogo().catch(function (e) { $("catalogoEstado").textContent = "No se pudo consultar el catálogo: " + e.message; });
+  }
+  if (materia) cargarUnidades().then(cargarLecturas).catch(avisar);
   cargarInventarios().then(enviarCola).catch(avisar);
 })();

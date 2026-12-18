@@ -2,44 +2,15 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <%- include('partials/head', { title: 'Seguimiento de Movimientos', css: ['/css/seguimiento.css'] }) %>
+    <%- include('partials/head', { title: 'Seguimiento de Movimientos', css: ['/css/seguimiento.css', '/css/menu.css'] }) %>
 </head>
 <body>
-<div class="container">
+<div class="ui-layout">
 
-    <!-- Navbar -->
-    <nav class="navbar">
-        <img src="/img/Trost_blanco.png" alt="Logo" class="logo">
-        <div class="navbar-options">
-            <select class="select" id="adminUsuario">
-                <option><i class="fas fa-user-cog"></i> Admin-usuario</option>
-                <option value="/usuario"><i class="fas fa-user-plus"></i> Crear usuarios</option>
-            </select>
-            <select class="select" id="bodegas">
-                <option><i class="fas fa-warehouse"></i> Bodegas</option>
-                <option value="/crear_bodega"><i class="fas fa-plus-circle"></i> Crear Bodegas</option>
-                <option value="/seguimiento"><i class="fas fa-search"></i> Seguimiento Bodega</option>
-                <option value="/inventario"><i class="fas fa-boxes"></i> Inventario de Bodegas</option>
-                <option value="/ajustar-inventario"><i class="fas fa-clipboard-check"></i> Ajuste de Inventario</option>
-                <option value="/catalogo"><i class="fas fa-list"></i> Catálogo de productos</option>
-
-
-            </select>
-            <select class="select" id="historial">
-                <option><i class="fas fa-history"></i> Historial</option>
-                <option value="/historial"><i class="fas fa-list"></i> Lista de Historial</option>
-                <option value="/logistica"><i class="fas fa-truck"></i> Producto en Logística</option>
-                <option value="/consumo-terminada-completo"><i class="fas fa-exchange-alt"></i> Consumo a Terminada Completo</option>
-            </select>
-            <select class="select" id="productos">
-                <option><i class="fas fa-box"></i> Productos</option>
-                <option value="/caracteristicas"><i class="fas fa-tag"></i> Características</option>
-            </select>
-        </div>
-    </nav>
+<%- include('partials/menu') %>
 
     <!-- Contenido -->
-    <main class="main-content">
+    <main class="ui-contenido ui-contenido--libre"><div class="main-content">
         <header class="content-header">
             <h1><i class="fas fa-exchange-alt"></i> Movimientos entre Bodegas</h1>
             <button id="exportar-excel" class="export-button" title="Exportar a Excel">
@@ -106,7 +77,7 @@
 
             <!-- Tabla -->
             <div class="table-wrapper">
-                <table id="tabla-movimientos" class="modern-table">
+                <table id="tabla-movimientos" class="modern-table ui-tarjetas">
                     <thead>
                         <tr>
                             <th><i class="fas fa-barcode"></i> Código de Barras</th>
@@ -134,9 +105,11 @@
                 </div>
             </div>
         </div>
-    </main>
+    </div></main>
 </div>
 
+<script src="/js/menu.js"></script>
+<script src="/js/ui-tablas.js"></script>
 <script src="/js/seguimiento.js"></script>
 </body>
 </html>

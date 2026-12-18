@@ -1,25 +1,7 @@
-<%# Gian ADSO %>
-<!DOCTYPE html>
-<html lang="es">
-
-<head>
-    <%- include('partials/head', { title: 'Página no encontrada | Trost', css: ['/css/style.css'], auth: false }) %>
-</head>
-
-<body>
-
-	<div id="notfound">
-		<div class="notfound">
-			<img class="notfound-logo" src="/img/Trost_blanco.png" alt="Trost">
-			<div class="notfound-404">
-				<h1>404</h1>
-				<h2>Página no encontrada</h2>
-				<p>La ruta que intentas abrir no existe o fue movida. Verifica el enlace o vuelve al inicio de sesión.</p>
-			</div>
-			<a href="/">Ir al inicio</a>
-		</div>
-	</div>
-
-</body>
-
-</html>
+<%# Gian Carlos ADSO %>
+<%- include('partials/pagina-error', {
+  codigo: 404,
+  titulo: 'Página no encontrada',
+  texto: 'La página que buscas no existe o ya no está disponible. Revisa el enlace o vuelve al inicio.',
+  inicio: '/'
+}) %>

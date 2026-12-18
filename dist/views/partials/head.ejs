@@ -28,6 +28,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <% } %>
 <link rel="stylesheet" href="/css/app.unified.css">
+<% if (typeof ui === 'undefined' || ui) { %>
+<%# Componentes comunes ui-: solo aplican a vistas que usan esas clases. %>
+<link rel="stylesheet" href="/css/ui.css">
+<% } %>
 <% if (typeof css !== 'undefined' && css && css.length) { %>
 <% css.forEach(function (hoja) { %>
 <link rel="stylesheet" href="<%= hoja %>">

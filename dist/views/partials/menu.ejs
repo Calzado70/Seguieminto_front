@@ -1,0 +1,49 @@
+<%# Gian Carlos ADSO %>
+<%# Menú compartido por rol. Necesita menu, usuario y rutaActual (los pone el middleware).
+    Uso: envolver la vista en div.ui-layout, incluir este partial y poner el contenido en main.ui-contenido;
+    cargar /css/menu.css en el head y /js/menu.js al final. %>
+<% var _menu = typeof menu !== 'undefined' ? menu : []; %>
+<% var _usuario = typeof usuario !== 'undefined' && usuario ? usuario : null; %>
+<% var _actual = typeof rutaActual !== 'undefined' ? rutaActual : ''; %>
+<script>
+  // Preferencia "menú oculto" en computador: se aplica antes de pintar para que no parpadee.
+  try { if (localStorage.getItem("ui_menu_oculto") === "1") document.currentScript.parentNode.classList.add("ui-menu-oculto"); } catch (e) {}
+</script>
+<header class="ui-menu-barra">
+  <img src="/img/Trost_blanco.png" alt="Trost" class="ui-menu-logo">
+  <button type="button" class="ui-menu-boton" aria-expanded="false" aria-controls="menuPrincipal">
+    <i class="fa-solid fa-bars" aria-hidden="true"></i> Menú
+  </button>
+</header>
+<nav class="ui-menu" id="menuPrincipal" aria-label="Menú principal">
+  <div class="ui-menu-cabeza">
+    <img src="/img/Trost_blanco.png" alt="Trost" class="ui-menu-logo">
+    <button type="button" class="ui-menu-ocultar" aria-label="Ocultar menú" title="Ocultar menú">
+      <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="ui-menu-cerrar" aria-label="Cerrar menú">
+      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+    </button>
+  </div>
+  <div class="ui-menu-grupos">
+    <% _menu.forEach(function (g) { %>
+    <div class="ui-menu-grupo">
+      <span class="ui-menu-titulo"><%= g.grupo %></span>
+      <ul>
+        <% g.enlaces.forEach(function (e) { %>
+        <li><a class="ui-menu-enlace" href="<%= e.ruta %>"<%- e.ruta === _actual ? ' aria-current="page"' : '' %>><%= e.texto %></a></li>
+        <% }); %>
+      </ul>
+    </div>
+    <% }); %>
+  </div>
+  <div class="ui-menu-pie">
+    <% if (_usuario) { %>
+    <div class="ui-menu-usuario"><strong><%= _usuario.nombre || 'Usuario' %></strong><span><%= _usuario.rol || '' %></span></div>
+    <% } %>
+    <button type="button" class="ui-menu-salir" id="menuCerrarSesion">
+      <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Cerrar sesión
+    </button>
+  </div>
+</nav>
+<div class="ui-menu-fondo" hidden></div>

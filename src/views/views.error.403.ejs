@@ -1,0 +1,7 @@
+<%# Gian Carlos ADSO %>
+<%- include('partials/pagina-error', {
+  codigo: 403,
+  titulo: 'Acceso denegado',
+  texto: 'Tu usuario no tiene permiso para abrir esta página. Si crees que es un error, pide acceso al administrador.',
+  inicio: typeof inicio !== 'undefined' ? inicio : '/'
+}) %>

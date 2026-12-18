@@ -135,9 +135,6 @@
     if (!boton || boton.disabled) return;
     accion(function () { return reactivar(Number(boton.dataset.reactivar), boton.dataset.nombre); });
   });
-  ["adminUsuario", "bodegas", "historial", "productos", "importarNav"].forEach(function (id) {
-    $(id).addEventListener("change", function () { if ($(id).value) window.location.href = $(id).value; });
-  });
 
   refrescar();
 })();

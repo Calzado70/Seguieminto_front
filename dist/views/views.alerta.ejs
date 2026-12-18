@@ -2,39 +2,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Usuario', css: ['/css/alerta.css'] }) %>
+    <%- include('partials/head', { title: 'Usuario', css: ['/css/alerta.css', '/css/menu.css'] }) %>
 </head>
 <body>
-    <div class="container">
-        <!-- Navbar -->
-        <nav class="navbar">
-            <img src="/img/Trost_blanco.png" alt="Logo" class="logo">
-            <div class="navbar-options">
-                <select class="select" id="adminUsuario">
-                    <option>Admin-usuario</option>
-                    <option value="/usuario">Crear usuarios</option>
-                </select>
-                <select class="select" id="bodegas">
-                    <option>Bodegas</option>
-                    <option value="/crear_bodega">Crear Bodegas</option>
-                    <option value="#">Seguimiento Bodega</option>
-                </select>
-                <select class="select" id="historial">
-                    <option>Historial</option>
-                    <option value="/historial">Lista de Historial</option>
-                </select>
-                <select class="select" id="productos">
-                    <option>Productos</option>
-                    <option value="/caracteristicas">Características</option>
-                </select>
-                <div class="notification">
-                    <div class="bell-container">
-                        <button class="bell" aria-label="Ver alertas">
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </nav>
+    <div class="ui-layout">
+<%- include('partials/menu') %>
+        <main class="ui-contenido">
 
         <!-- Contenido principal -->
         <div class="content-segundario">
@@ -75,7 +48,10 @@
                 <!-- Añadir más filas según sea necesario -->
             </div>
         </div>
+        </main>
     </div>
+    <script src="/js/menu.js"></script>
+    <script src="/js/ui-tablas.js"></script>
     <script src="/js/alertas.js"></script>
 </body>
 </html> 

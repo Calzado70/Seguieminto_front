@@ -115,19 +115,19 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('cancelar').addEventListener('click', cancelarEdicion);
     
     // Redirecciones
-    document.getElementById('adminUsuario').addEventListener('change', function() {
+    document.getElementById('adminUsuario')?.addEventListener('change', function() {
         if (this.value) window.location.href = this.value;
     });
     
-    document.getElementById('bodegas').addEventListener('change', function() {
+    document.getElementById('bodegas')?.addEventListener('change', function() {
         if (this.value) window.location.href = this.value;
     });
     
-    document.getElementById('historial').addEventListener('change', function() {
+    document.getElementById('historial')?.addEventListener('change', function() {
         if (this.value) window.location.href = this.value;
     });
     
-    document.getElementById('productos').addEventListener('change', function() {
+    document.getElementById('productos')?.addEventListener('change', function() {
         if (this.value) window.location.href = this.value;
     });
 });

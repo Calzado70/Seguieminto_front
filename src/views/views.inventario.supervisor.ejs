@@ -2,43 +2,15 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <%- include('partials/head', { title: 'Gestión de Inventario Supervisor', css: ['/css/inventario.supervisor.css'], fuentes: true }) %>
+    <%- include('partials/head', { title: 'Gestión de Inventario Supervisor', css: ['/css/inventario.supervisor.css', '/css/menu.css'], fuentes: true }) %>
 </head>
 <body>
 
-  <!-- Header superior -->
-  <header class="top-header">
-    <div class="logo-container">
-      <img src="/img/Trost_blanco.png" alt="Trost" class="logo">
-      <h1>Gestión de Inventario</h1>
-    </div>
+<div class="ui-layout">
+  <%- include('partials/menu') %>
 
-    <div class="user-profile">
-      <div class="user-info">
-        <span class="user-name" id="currentUserName">Nombre Usuario</span>
-        <span class="user-role" id="currentUserRole">Supervisor</span>
-      </div>
-      <div class="user-avatar">
-        <i class="fas fa-user-circle"></i>
-      </div>
-    </div>
-  </header>
-
-  <!-- Navegación horizontal -->
-  <nav class="top-nav">
-    <button class="nav-btn active" data-ruta="/inventario_supervisor">
-      <i class="fas fa-search"></i> Consultar Inventario
-    </button>
-    <button class="nav-btn" data-ruta="/sesion">
-      <i class="fas fa-sign-in-alt"></i> Iniciar Sesión Escaneo
-    </button>
-    <button class="nav-btn accent" data-ruta="/supervisor">
-      <i class="fas fa-exchange-alt"></i> Transferencia
-    </button>
-  </nav>
-
-  <!-- Contenido principal -->
-  <main class="main-content">
+<!-- Contenido principal -->
+  <main class="ui-contenido ui-contenido--libre"><div class="main-content">
     <div class="content-container">
       <section class="inventory-section card">
         <div class="section-header">
@@ -85,7 +57,7 @@
         </div>
 
         <div class="table-container">
-          <table id="tablaInventario" class="data-table">
+          <table id="tablaInventario" class="data-table ui-tarjetas">
             <thead>
               <tr>
               <th onclick="ordenar('bodega')">Bodega ⬍</th>
@@ -110,8 +82,11 @@
         <div id="mensajeInventario" class="message"></div>
       </section>
     </div>
-  </main>
+  </div></main>
+  </div>
 
+  <script src="/js/menu.js"></script>
+  <script src="/js/ui-tablas.js"></script>
   <script src="/js/inventario.supervisor.js"></script>
 </body>
 </html>

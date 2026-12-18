@@ -287,19 +287,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Eventos para los selects del navbar
-    document.getElementById('adminUsuario').addEventListener('change', (e) => {
+    document.getElementById('adminUsuario')?.addEventListener('change', (e) => {
         if (e.target.value) window.location.href = e.target.value;
     });
     
-    document.getElementById('bodegas').addEventListener('change', (e) => {
+    document.getElementById('bodegas')?.addEventListener('change', (e) => {
         if (e.target.value) window.location.href = e.target.value;
     });
     
-    document.getElementById('historial').addEventListener('change', (e) => {
+    document.getElementById('historial')?.addEventListener('change', (e) => {
         if (e.target.value) window.location.href = e.target.value;
     });
     
-    document.getElementById('productos').addEventListener('change', (e) => {
+    document.getElementById('productos')?.addEventListener('change', (e) => {
         if (e.target.value) window.location.href = e.target.value;
     });
 });

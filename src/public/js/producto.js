@@ -241,7 +241,8 @@ function cargarDatosUsuario() {
 
   document.getElementById("usuario").value = usuario;
   document.getElementById("bodegaActual").value = bodega;
-  document.getElementById("current-user").textContent = usuario;
+  const usuarioActual = document.getElementById("current-user");
+  if (usuarioActual) usuarioActual.textContent = usuario;
   document.getElementById("footer-user").textContent = usuario;
   document.getElementById("footer-bodega").textContent = bodega;
 }
@@ -1148,7 +1149,7 @@ function configurarEventos() {
     });
   }
 
-  document.getElementById("transferencia").addEventListener("click", () => {
+  document.getElementById("transferencia")?.addEventListener("click", () => {
     window.location.href = "/supervisor";
   });
 }

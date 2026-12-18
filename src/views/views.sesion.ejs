@@ -2,40 +2,13 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <%- include('partials/head', { title: 'Iniciar Sesión | Trost', css: ['/css/sesion.css'], fuentes: true }) %>
+    <%- include('partials/head', { title: 'Iniciar Sesión | Trost', css: ['/css/sesion.css', '/css/menu.css'], fuentes: true }) %>
 </head>
 <body>
-  <div class="app">
-    <!-- Sidebar/Navbar minimalista -->
-    <nav class="navbar">
-      <div class="nav-container">
-        <div class="nav-left">
-          <img src="/img/Trost_blanco.png" alt="Trost" class="logo">
-        </div>
-        
-        <div class="nav-right">
-          <div class="nav-item dropdown">
-            <select class="nav-select" id="consultas">
-              <option value="" selected disabled>Consultas</option>
-              <option value="/inventario_supervisor">Inventario</option>
-            </select>
-            <i class="fas fa-chevron-down"></i>
-          </div>
-          
-          <button class="nav-btn" id="transferencia" value="/supervisor">
-            <i class="fas fa-exchange-alt"></i>
-            <span>Transferencia</span>
-          </button>
-          
-          <button class="nav-btn active" id="sesion" value="/sesion">
-            <i class="fas fa-sign-in-alt"></i>
-            <span>Iniciar Sesión</span>
-          </button>
-        </div>
-      </div>
-    </nav>
+  <div class="ui-layout">
+<%- include('partials/menu') %>
 
-    <main class="main-content">
+    <main class="ui-contenido ui-contenido--libre"><div class="main-content">
       <div class="login-wrapper">
         <div class="login-card">
           <div class="card-header">
@@ -102,9 +75,11 @@
           </div>
         </div>
       </div>
-    </main>
+    </div></main>
   </div>
 
+  <script src="/js/menu.js"></script>
+  <script src="/js/ui-tablas.js"></script>
   <script src="/js/sesion.js"></script>
 </body>
 </html>

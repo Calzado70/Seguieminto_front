@@ -2,69 +2,14 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <%- include('partials/head', { title: 'Historial de Movimientos | Trost', css: ['/css/historial.css'] }) %>
+    <%- include('partials/head', { title: 'Historial de Movimientos | Trost', css: ['/css/historial.css', '/css/menu.css'] }) %>
 </head>
 <body>
-  <div class="app-container">
-    <!-- Barra de navegación mejorada -->
-    <nav class="app-navbar">
-      <div class="navbar-brand">
-        <img src="/img/Trost_blanco.png" alt="Logo" class="logo">
-        <span class="app-name">Gestión de Inventario</span>
-      </div>
-      
-      <div class="navbar-actions">
-        <div class="dropdown">
-          <select class="dropdown-select" id="adminUsuario">
-            <option value="" selected disabled>Admin-usuario</option>
-            <option value="/usuario">Crear usuarios</option>
-          </select>
-          <i class="fas fa-chevron-down dropdown-icon"></i>
-        </div>
-        
-        <div class="dropdown">
-          <select class="dropdown-select" id="bodegas">
-            <option value="" selected disabled>Bodegas</option>
-            <option value="/crear_bodega">Crear Bodegas</option>
-            <option value="/seguimiento">Seguimiento Bodega</option>
-            <option value="/ajustar-inventario">Ajuste de Inventario</option>
-          </select>
-          <i class="fas fa-chevron-down dropdown-icon"></i>
-        </div>
-        
-        <div class="dropdown">
-          <select class="dropdown-select" id="historial">
-            <option value="" selected disabled>Historial</option>
-            <option value="/historial">Lista de Historial</option>
-            <option value="/logistica">Producto en Logística</option>
-            <option value="/consumo-terminada-completo">Consumo a Terminada Completo</option>
-          </select>
-          <i class="fas fa-chevron-down dropdown-icon"></i>
-        </div>
-
-        <div class="dropdown">
-          <select class="dropdown-select" id="productos">
-            <option value="" selected disabled>Productos</option>
-            <option value="/productos">Lista de productos</option>
-            <option value="/caracteristicas">Características</option>
-          </select>
-          <i class="fas fa-chevron-down dropdown-icon"></i>
-        </div>
-
-        <div class="dropdown">
-          <select class="dropdown-select" id="importarNav">
-            <option value="" selected disabled>Importar</option>
-            <option value="/importar">Carga masiva</option>
-            <option value="/validador-zonas">Validador de Inventario por Zonas</option>
-            <option value="/admin-validador">Administrador del Validador</option>
-          </select>
-          <i class="fas fa-chevron-down dropdown-icon"></i>
-        </div>
-      </div>
-    </nav>
+  <div class="ui-layout">
+<%- include('partials/menu') %>
 
     <!-- Contenido principal -->
-    <main class="app-content">
+    <main class="ui-contenido ui-contenido--libre"><div class="app-content">
       <section class="history-section">
         <div class="section-header">
           <h2><i class="fas fa-history"></i> Historial</h2>
@@ -151,9 +96,11 @@
           </div>
         </div>
       </section>
-    </main>
+    </div></main>
   </div>
 
+  <script src="/js/menu.js"></script>
+  <script src="/js/ui-tablas.js"></script>
   <script src="/js/historial.js"></script>
   <script src="/js/auditoria.js"></script>
 </body>

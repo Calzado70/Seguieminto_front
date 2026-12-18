@@ -2,17 +2,15 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <%- include('partials/head', { title: 'Consumo a Terminada Completo', css: ['/css/logistica.css'] }) %>
+    <%- include('partials/head', { title: 'Consumo a Terminada Completo', css: ['/css/logistica.css', '/css/menu.css'] }) %>
 </head>
 <body>
-    <div class="container">
-        <!-- Navbar -->
-        <nav class="navbar">
-            <img src="/img/Trost_blanco.png" alt="Logo" class="logo">
-            <div class="navbar-options">
-                <button type="button" class="export nav-inventario" id="verInventario">Ver Inventario</button>
-            </div>
-        </nav>
+    <div class="ui-layout">
+<%- include('partials/menu') %>
+        <main class="ui-contenido">
+        <div class="ui-acciones-vista">
+            <button type="button" class="ui-btn ui-btn--secundario" id="verInventario"><i class="fas fa-boxes" aria-hidden="true"></i> Ver inventario</button>
+        </div>
 
         <!-- Contenido principal -->
         <div class="content-segundario">
@@ -47,7 +45,10 @@
                 <div id="mensajes"></div>
             </div>
         </div>
+    </main>
     </div>
+    <script src="/js/menu.js"></script>
+    <script src="/js/ui-tablas.js"></script>
     <script src="/js/consumo.terminada.completo.js"></script>
 </body>
 </html>

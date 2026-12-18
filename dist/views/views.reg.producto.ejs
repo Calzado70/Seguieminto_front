@@ -2,21 +2,17 @@
 <!DOCTYPE html>
 <html lang="es">
   <head>
-    <%- include('partials/head', { title: 'Agregar Producto Escaneado', css: ['/css/reg.producto.css'] }) %>
+    <%- include('partials/head', { title: 'Agregar Producto Escaneado', css: ['/css/reg.producto.css', '/css/menu.css'] }) %>
 </head>
   <body>
-    <div class="container">
-      <header class="navbar">
-        <img src="/img/Trost_blanco.png" alt="Logo" class="logo" />
-        <img
-          src="/img/cerrar.png"
-          alt="cerrar"
-          class="cerrar-sesion"
-          id="cerrarSesion"
-        />
-      </header>
+    <div class="ui-layout">
+      <%- include('partials/menu') %>
+      <main class="ui-contenido">
+      <div class="ui-acciones-vista">
+        <button type="button" class="ui-btn ui-btn--peligro" id="cerrarSesion"><i class="fas fa-stop-circle" aria-hidden="true"></i> Finalizar sesión de escaneo</button>
+      </div>
 
-      <main class="content-segundario">
+      <div class="content-segundario">
         <section class="escrito">
           <h2 class="h2">Agregar Producto</h2>
         </section>
@@ -48,7 +44,7 @@
 
           <div class="cont-segun-formu">
             <div class="table-container">
-              <table>
+              <table class="ui-tarjetas">
                 <thead>
                   <tr class="table-row1">
                     <th>Código</th>
@@ -71,9 +67,12 @@
             </div>
           </div>
         </section>
-      </main>
+      </div>
+    </main>
     </div>
 
+    <script src="/js/menu.js"></script>
+    <script src="/js/ui-tablas.js"></script>
     <script src="/js/reg.producto.js"></script>
   </body>
 </html>

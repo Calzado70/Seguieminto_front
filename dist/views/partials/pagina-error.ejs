@@ -1,0 +1,62 @@
+<%# Gian Carlos ADSO %>
+<%# Página de error común (404 / 403). Parámetros: codigo, titulo, texto, inicio. %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <%- include('head', { title: titulo + ' | Trost', auth: false }) %>
+</head>
+<body>
+  <main class="ui-pagina-error">
+    <section class="ui-pagina-error__caja" aria-labelledby="tituloError">
+      <img class="ui-pagina-error__logo" src="/img/Trost_blanco.png" alt="Trost">
+      <% if (codigo === 403) { %>
+      <svg class="ui-pagina-error__ilustracion" viewBox="0 0 160 140" role="img" aria-label="Candado cerrado">
+        <rect x="35" y="60" width="90" height="70" rx="12" fill="#13302e"/>
+        <path d="M55 60V42a25 25 0 0 1 50 0v18" fill="none" stroke="#13302e" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="80" cy="90" r="10" fill="#e0ff00"/>
+        <rect x="76" y="92" width="8" height="20" rx="4" fill="#e0ff00"/>
+      </svg>
+      <% } else { %>
+      <svg class="ui-pagina-error__ilustracion" viewBox="0 0 160 140" role="img" aria-label="Caja de inventario vacía con una lupa">
+        <path d="M20 55l50-20 50 20-50 20z" fill="#1a403d"/>
+        <path d="M20 55v50l50 22V75z" fill="#13302e"/>
+        <path d="M120 55v50l-50 22V75z" fill="#24504c"/>
+        <path d="M20 55l-10 18 50 20 10-18z" fill="#2f6560"/>
+        <circle cx="118" cy="88" r="20" fill="#fff" stroke="#e0ff00" stroke-width="8"/>
+        <path d="M132 103l16 16" stroke="#e0ff00" stroke-width="10" stroke-linecap="round"/>
+        <text x="118" y="95" text-anchor="middle" font-size="20" font-weight="700" fill="#13302e">?</text>
+      </svg>
+      <% } %>
+      <div class="ui-pagina-error__codigo">ERROR <%= codigo %></div>
+      <h1 id="tituloError"><%= titulo %></h1>
+      <p><%= texto %></p>
+      <div class="ui-pagina-error__acciones">
+        <button type="button" class="ui-btn ui-btn--secundario" id="btnVolver">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a la página anterior
+        </button>
+        <a class="ui-btn ui-btn--primario" id="btnInicio" href="<%= inicio %>">
+          <i class="fa-solid fa-house" aria-hidden="true"></i> Ir al inicio
+        </a>
+      </div>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var inicio = document.getElementById("btnInicio");
+      // En la 404 el servidor no conoce la sesión: el inicio sale del rol guardado en el navegador.
+      <% if (codigo === 404) { %>
+      try {
+        var token = localStorage.getItem("token");
+        var datos = token ? JSON.parse(atob(token.split(".")[1])) : null;
+        var inicios = <%- JSON.stringify(typeof inicios !== 'undefined' ? inicios : {}) %>;
+        if (datos && datos.exp * 1000 > Date.now() && inicios[datos.rol]) inicio.href = inicios[datos.rol];
+      } catch (e) { /* sin sesión: queda el inicio de sesión */ }
+      <% } %>
+      document.getElementById("btnVolver").addEventListener("click", function () {
+        if (history.length > 1 && document.referrer) history.back();
+        else window.location.href = inicio.href;
+      });
+    })();
+  </script>
+</body>
+</html>

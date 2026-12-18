@@ -1,7 +1,8 @@
 /* Gian ADSO */
 function redirigir(elementId) {
   const element = document.getElementById(elementId);
-  
+  if (!element) return; // el menú viejo ya no existe en la vista migrada
+
   if (element.tagName === 'SELECT') {
     element.addEventListener("change", function() {
       const selectedOption = element.options[element.selectedIndex].value;

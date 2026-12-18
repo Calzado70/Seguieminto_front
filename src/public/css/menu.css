@@ -1,0 +1,92 @@
+/* Gian Carlos ADSO */
+/* Menú compartido por rol: barra lateral en escritorio, panel en celular y tablet. */
+.ui-layout { min-height: 100vh; background: var(--ui-fondo, #f5f7f6); }
+.ui-contenido { padding: 1.25rem; min-width: 0; }
+
+.ui-menu-barra {
+  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: .5rem 1rem; background: #13302e; color: #fff;
+}
+.ui-menu-logo { height: 28px; width: auto; }
+.ui-menu-boton, .ui-menu-cerrar, .ui-menu-ocultar, .ui-menu-salir {
+  min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  border-radius: 10px; font: 600 .95rem var(--ui-fuente, sans-serif); cursor: pointer;
+}
+.ui-menu-boton { padding: 0 1rem; background: #e0ff00; color: #13302e; border: 0; }
+.ui-menu-ocultar { display: none; background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
+.ui-menu-ocultar:hover { background: #1f4a46; }
+.ui-menu-ocultar:focus-visible { outline: 3px solid #e0ff00; outline-offset: 2px; }
+.ui-menu-cerrar { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
+
+.ui-menu {
+  position: fixed; inset: 0 auto 0 0; z-index: 40; width: min(85vw, 280px);
+  display: flex; flex-direction: column; background: #13302e; color: #fff;
+  transform: translateX(-100%); overflow-y: auto;
+  /* Cerrado: fuera del teclado y del lector de pantalla (visibility espera a que termine el deslizamiento). */
+  visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s;
+}
+.ui-menu.abierto { transform: translateX(0); visibility: visible; transition: transform .2s ease; }
+.ui-menu-fondo { position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, .45); }
+.ui-menu-cabeza { display: flex; align-items: center; justify-content: space-between; padding: 1rem; }
+.ui-menu-grupos { flex: 1; padding: 0 .75rem; }
+.ui-menu-grupo { margin-bottom: 1rem; }
+.ui-menu-titulo { display: block; padding: 0 .5rem .35rem; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c3d6d2; }
+.ui-menu ul { list-style: none; margin: 0; padding: 0; }
+.ui-menu-enlace {
+  display: flex; align-items: center; min-height: 44px; padding: 0 .75rem; border-radius: 8px;
+  color: #fff; text-decoration: none; font-size: .95rem;
+}
+.ui-menu-enlace:hover { background: #1f4a46; }
+.ui-menu-enlace[aria-current="page"] { background: #e0ff00; color: #13302e; font-weight: 700; }
+.ui-menu-enlace:focus-visible, .ui-menu-boton:focus-visible, .ui-menu-cerrar:focus-visible, .ui-menu-salir:focus-visible {
+  outline: 3px solid #e0ff00; outline-offset: 2px;
+}
+.ui-menu-pie { padding: 1rem; border-top: 1px solid rgba(255, 255, 255, .15); }
+.ui-menu-usuario { display: flex; flex-direction: column; margin-bottom: .75rem; }
+.ui-menu-usuario span { font-size: .8rem; color: #c3d6d2; }
+.ui-menu-salir { width: 100%; background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .4); }
+.ui-menu-salir:hover { background: #1f4a46; }
+
+@media (min-width: 1024px) {
+  .ui-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+  .ui-menu-barra, .ui-menu-cerrar, .ui-menu-fondo { display: none !important; }
+  .ui-menu { position: sticky; top: 0; height: 100vh; width: auto; transform: none; transition: none; visibility: visible; }
+  .ui-contenido { padding: 2rem; }
+  .ui-menu-ocultar { display: inline-flex; }
+  /* Menú oculto por el usuario: el contenido usa todo el ancho y arriba queda el botón "Menú". */
+  .ui-layout.ui-menu-oculto { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .ui-layout.ui-menu-oculto .ui-menu { display: none; }
+  .ui-layout.ui-menu-oculto .ui-menu-barra { display: flex !important; }
+}
+@media (prefers-reduced-motion: reduce) { .ui-menu { transition: none; } }
+
+/* Vistas migradas: el contenido viejo trae su propio relleno y anchos pensados para la barra
+   lateral anterior; aquí se neutralizan para que encaje junto al menú compartido. */
+.ui-contenido--libre { padding: 0 !important; }
+.ui-contenido .main-content,
+.ui-contenido .app-content { margin-left: 0; max-width: none; min-height: 0; height: auto; }
+/* Catálogo y productos: su encabezado trae otro logo; el menú ya lo muestra. */
+.ui-contenido .topbar .logo-container { display: none; }
+@media (max-width: 1023px) {
+  /* Encabezados pegajosos de la vista quedaban escondidos bajo la barra del menú. */
+  .ui-contenido .content-header { position: static; }
+}
+.ui-contenido img, .ui-contenido video { max-width: 100%; }
+
+/* Botones de trabajo que antes vivían en la barra de la vista (Ver inventario, finalizar sesión de escaneo). */
+.ui-acciones-vista { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; margin-bottom: 1rem; }
+/* Las grillas viejas usan columnas 1fr: sin esto una tabla ancha estira la columna y la página
+   se sale de lado en celular. */
+.ui-contenido .content-grid > *, .ui-contenido .ui-layout-hijo { min-width: 0; }
+@media (max-width: 767px) {
+  /* Campos con ancho mínimo fijo (buscadores de 200 px, etc.) no deben empujar la página. */
+  .ui-contenido input:not([type="checkbox"]):not([type="radio"]),
+  .ui-contenido select, .ui-contenido textarea { max-width: 100%; min-width: 0; }
+  .ui-contenido .table-controls, .ui-contenido .search-box { flex-wrap: wrap; max-width: 100%; }
+}
+@media (max-width: 767px) {
+  /* Encabezados de tarjeta (título + buscador/botones): en celular bajan a otra línea. */
+  .ui-contenido .table-header, .ui-contenido .section-header, .ui-contenido .card-header,
+  .ui-contenido .content-header, .ui-contenido .header-actions { flex-wrap: wrap; gap: .75rem; }
+  .ui-contenido .table-controls, .ui-contenido .search-box, .ui-contenido .search-box input { width: 100%; }
+}

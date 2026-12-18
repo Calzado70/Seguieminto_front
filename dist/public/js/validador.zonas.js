@@ -140,6 +140,7 @@
     } catch (e) { avisar(e); }
   });
   ["adminUsuario", "bodegas", "historial", "productos", "importarNav"].forEach(function (id) {
+    if (!$(id)) return; // menú viejo: ya no existe en la vista migrada
     $(id).addEventListener("change", function () { if ($(id).value) window.location.href = $(id).value; });
   });
 

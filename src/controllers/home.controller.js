@@ -99,7 +99,7 @@ export const archivo_plano = (req, res) => {
     res.render("./proyectos flash/views.entrega.archivoplano.ejs");
 }
 
-// /materia muestra Inventario Producción en modo Materia Prima: unidad, talla libre y 3 decimales.
+// /materia muestra Inventario Producción en modo Materia Prima: datos del catálogo por código de barras y 3 decimales.
 // La vista anterior sigue en "proyectos flash/views.inventario_materia_prima.ejs" por si se vuelve a ella.
 export const materia  = (req, res) => {
     res.render("views.inventario.produccion.ejs", { modo: "materia" });
@@ -116,6 +116,11 @@ export const inventario_produccion = (req, res) => {
 
 export const validador_zonas = (req, res) => {
     res.render("views.validador.zonas.ejs");
+}
+
+// Notificaciones (campana del menú de administración).
+export const alerta = (req, res) => {
+    res.render("views.alerta.ejs");
 }
 
 // Abrir y cerrar inventarios, y reactivar zonas validadas.

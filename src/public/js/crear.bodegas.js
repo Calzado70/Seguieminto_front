@@ -18,8 +18,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (token) {
         try {
             const payload = JSON.parse(atob(token.split('.')[1]));
-            document.getElementById('currentUserName').textContent = payload.nombre || 'Usuario';
-            document.getElementById('currentUserRole').textContent = payload.rol || 'Rol';
+            { const el = document.getElementById('currentUserName'); if (el) el.textContent = payload.nombre || 'Usuario'; }
+            { const el = document.getElementById('currentUserRole'); if (el) el.textContent = payload.rol || 'Rol'; }
         } catch (error) {
             console.error('Error al parsear token:', error);
         }

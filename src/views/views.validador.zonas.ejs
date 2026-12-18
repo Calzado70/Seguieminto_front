@@ -2,69 +2,13 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <%- include('partials/head', { title: 'Validador de Inventario por Zonas | Trost', css: ['/css/importar.css', '/css/validador.zonas.css'] }) %>
+    <%- include('partials/head', { title: 'Validador de Inventario por Zonas | Trost', css: ['/css/importar.css', '/css/validador.zonas.css', '/css/menu.css'] }) %>
 </head>
 <body>
-  <div class="app-container">
-    <!-- Barra de navegación -->
-    <nav class="app-navbar">
-      <div class="navbar-brand">
-        <img src="/img/Trost_blanco.png" alt="Logo" class="logo">
-        <span class="app-name">Gestión de Inventario</span>
-      </div>
+  <div class="ui-layout">
+<%- include('partials/menu') %>
 
-      <div class="navbar-actions">
-        <div class="dropdown">
-          <select class="dropdown-select" id="adminUsuario">
-            <option value="" selected disabled>Admin-usuario</option>
-            <option value="/usuario">Crear usuarios</option>
-          </select>
-          <i class="fas fa-chevron-down dropdown-icon"></i>
-        </div>
-
-        <div class="dropdown">
-          <select class="dropdown-select" id="bodegas">
-            <option value="" selected disabled>Bodegas</option>
-            <option value="/crear_bodega">Crear Bodegas</option>
-            <option value="/seguimiento">Seguimiento Bodega</option>
-            <option value="/ajustar-inventario">Ajuste de Inventario</option>
-          </select>
-          <i class="fas fa-chevron-down dropdown-icon"></i>
-        </div>
-
-        <div class="dropdown">
-          <select class="dropdown-select" id="historial">
-            <option value="" selected disabled>Historial</option>
-            <option value="/historial">Lista de Historial</option>
-            <option value="/logistica">Producto en Logística</option>
-            <option value="/consumo-terminada-completo">Consumo a Terminada Completo</option>
-          </select>
-          <i class="fas fa-chevron-down dropdown-icon"></i>
-        </div>
-
-        <div class="dropdown">
-          <select class="dropdown-select" id="productos">
-            <option value="" selected disabled>Productos</option>
-            <option value="/productos">Lista de productos</option>
-            <option value="/caracteristicas">Características</option>
-            <option value="/catalogo">Catálogo</option>
-          </select>
-          <i class="fas fa-chevron-down dropdown-icon"></i>
-        </div>
-
-        <div class="dropdown">
-          <select class="dropdown-select" id="importarNav">
-            <option value="" selected disabled>Importar</option>
-            <option value="/importar">Carga masiva</option>
-            <option value="/validador-zonas">Validador de Inventario por Zonas</option>
-            <option value="/admin-validador">Administrador del Validador</option>
-          </select>
-          <i class="fas fa-chevron-down dropdown-icon"></i>
-        </div>
-      </div>
-    </nav>
-
-    <main class="app-content">
+    <main class="ui-contenido ui-contenido--libre"><div class="app-content">
       <section class="import-section">
         <div class="section-header">
           <h2><i class="fas fa-clipboard-check"></i> Validador de Inventario por Zonas</h2>
@@ -107,7 +51,7 @@
 
           <div id="bloqueDif" hidden>
             <div class="tabla-scroll">
-              <table class="vz-tabla">
+              <table class="vz-tabla ui-tarjetas">
                 <thead><tr><th>Código de barras</th><th id="colSku">SKU</th><th>Talla</th><th>Conteo 1</th><th>Conteo 2</th><th>Diferencia</th><th>Motivo</th><th>Reconteos</th></tr></thead>
                 <tbody id="dif"></tbody>
               </table>
@@ -123,16 +67,18 @@
         <div class="import-card" id="traza" hidden>
           <div class="card-title">Historial de archivos</div>
           <div class="tabla-scroll">
-            <table class="vz-tabla">
+            <table class="vz-tabla ui-tarjetas">
               <thead><tr><th>Fecha</th><th>Archivo</th><th>Ronda</th><th>Acción</th><th>Usuario</th></tr></thead>
               <tbody id="historialArchivos"></tbody>
             </table>
           </div>
         </div>
       </section>
-    </main>
+    </div></main>
   </div>
 
+  <script src="/js/menu.js"></script>
+  <script src="/js/ui-tablas.js"></script>
   <script src="/js/validador.zonas.js"></script>
 </body>
 </html>

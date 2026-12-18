@@ -2,82 +2,16 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <%- include('partials/head', { title: 'Gestión de Inventario', css: ['/css/inventario.css'], fuentes: true }) %>
+    <%- include('partials/head', { title: 'Gestión de Inventario', css: ['/css/inventario.css', '/css/menu.css'], fuentes: true }) %>
 </head>
 <body>
 
-<div class="admin-container">
+<div class="ui-layout">
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="logo-container">
-      <img src="/img/Trost_blanco.png" class="logo">
-    </div>
-
-    <nav class="sidebar-nav">
-
-      <div class="nav-section">
-        <h3 class="nav-section-title">USUARIOS</h3>
-        <select class="nav-select" id="adminUsuario">
-          <option value="">Admin-usuario</option>
-          <option value="/usuario">Crear usuarios</option>
-        </select>
-      </div>
-
-      <div class="nav-section">
-        <h3 class="nav-section-title">BODEGAS</h3>
-        <select class="nav-select" id="bodegas">
-          <option value="">Bodegas</option>
-          <option value="/crear_bodega">Crear Bodegas</option>
-          <option value="/seguimiento">Seguimiento Bodega</option>
-          <option value="/inventario">Inventario de Bodegas</option>
-          <option value="/ajustar-inventario">Ajuste de Inventario</option>
-          <option value="/catalogo">Catálogo de productos</option>
-        </select>
-      </div>
-
-      <div class="nav-section">
-        <h3 class="nav-section-title">PRODUCTOS</h3>
-        <select class="nav-select" id="productos">
-          <option value="">Productos</option>
-          <option value="/productos">Lista de productos</option>
-          <option value="/caracteristicas">Características</option>
-        </select>
-      </div>
-
-      <div class="nav-section">
-        <h3 class="nav-section-title">HISTORIAL</h3>
-        <select class="nav-select" id="historial">
-          <option value="">Historial</option>
-          <option value="/historial">Lista de Historial</option>
-          <option value="/logistica">Producto en Logística</option>
-          <option value="/consumo-terminada-completo">Consumo a Terminada Completo</option>
-        </select>
-      </div>
-
-      <div class="nav-section">
-        <h3 class="nav-section-title">IMPORTAR</h3>
-        <select class="nav-select" onchange="if (this.value) window.location.href = this.value">
-          <option value="">Importar</option>
-          <option value="/importar">Carga masiva</option>
-          <option value="/validador-zonas">Validador de Inventario por Zonas</option>
-          <option value="/admin-validador">Administrador del Validador</option>
-        </select>
-      </div>
-
-    </nav>
-
-    <div class="user-profile">
-      <i class="fas fa-user-circle"></i>
-      <div>
-        <span id="currentUserName">Usuario</span><br>
-        <span id="currentUserRole">Rol</span>
-      </div>
-    </div>
-  </aside>
+<%- include('partials/menu') %>
 
   <!-- CONTENIDO -->
-  <main class="main-content">
+  <main class="ui-contenido ui-contenido--libre"><div class="main-content">
 
     <header class="content-header">
       <h1><i class="fas fa-boxes"></i> Gestión de Inventario</h1>
@@ -134,7 +68,7 @@
       </div>
 
       <div class="table-container">
-        <table id="tablaInventario" class="data-table">
+        <table id="tablaInventario" class="data-table ui-tarjetas">
           <thead>
             <tr>
               <th onclick="ordenar('bodega')">Bodega ⬍</th>
@@ -159,10 +93,12 @@
       <div id="mensajeInventario"></div>
 
     </section>
-  </main>
+  </div></main>
 
 </div>
 
+<script src="/js/menu.js"></script>
+<script src="/js/ui-tablas.js"></script>
 <script src="/js/inventario.js"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@ import { fileURLToPath } from "url";
 import ruta from "./routes/index.js";
 import flashRoutes from "./routes/flash.routes.js"; // <-- NUEVO
 import { requiereAutenticacion } from "./middleware/auth.js";
+import { INICIOS } from "./config/permisos.js";
 config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -27,6 +28,8 @@ const BACKEND_URL = (process.env.BACKEND_URL || "http://192.168.1.13:4000").repl
 );
 
 app.locals.backendUrl = BACKEND_URL;
+// Inicio de cada rol, para el botón "Ir al inicio" de las páginas 404 y 403.
+app.locals.inicios = INICIOS;
 
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.static("public"));

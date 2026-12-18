@@ -3,7 +3,6 @@
 <% var esInicial = typeof modo !== 'undefined' && modo === 'inicial'; %>
 <% var esMateria = typeof modo !== 'undefined' && modo === 'materia'; %>
 <% var titulo = esMateria ? 'Inventario Materia Prima' : esInicial ? 'Inventario Inicial' : 'Inventario Producción'; %>
-<% var unidades = ['C24', 'CM', 'CM3', 'DCM', 'GAL', 'GRS', 'GURE', 'KILO', 'LT', 'MM', 'MTS', 'PAQ', 'PAR', 'TON', 'UND']; %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -34,12 +33,11 @@
             <select class="input" id="zonaSelect" aria-label="Zona"></select>
             <p class="estado-zona" id="estadoZona"></p>
             <% if (esMateria) { %>
-            <select class="input" id="unidadSelect" aria-label="Unidad de medida">
-              <option value="">📏 Unidad de medida</option>
-              <% unidades.forEach(function (u) { %><option value="<%= u %>"><%= u %></option><% }); %>
-            </select>
-            <input type="text" class="input" id="tallaInput" placeholder="Talla (opcional)" maxlength="10" autocomplete="off" aria-label="Talla" />
-            <input type="text" class="input highlight" id="codigoInput" placeholder="📸 Escanea el código y presiona Enter" autocomplete="off" aria-label="Código" />
+            <input type="text" class="input highlight" id="codigoInput" placeholder="📸 Escanea el código y presiona Enter" autocomplete="off" aria-label="Código de barras" />
+            <p class="producto-leido" id="productoLeido" role="status"></p>
+            <%# Solo aparecen si el producto leído no tiene ese dato. %>
+            <input type="text" class="input campo-manual" id="referenciaInput" maxlength="150" placeholder="Referencia (opcional) y Enter" autocomplete="off" aria-label="Referencia" hidden />
+            <input type="text" class="input campo-manual" id="descripcionInput" maxlength="200" placeholder="Descripción (opcional) y Enter" autocomplete="off" aria-label="Descripción" hidden />
             <input type="text" inputmode="decimal" class="input" id="cantidadInput" placeholder="Cantidad (hasta 3 decimales) y Enter" aria-label="Cantidad" />
             <% } else { %>
             <input type="text" class="input highlight" id="codigoInput" placeholder="📸 Escanea el código" autocomplete="off" aria-label="Código" />
@@ -65,9 +63,9 @@
           Zona de terminados: escribe el SKU en la tabla y presiona Enter. La referencia sale del catálogo.
         </p>
         <div class="table-wrapper">
-          <table>
+          <table<%= esMateria ? ' class=tabla-materia' : '' %>>
             <% if (esMateria) { %>
-            <thead><tr><th>Código</th><th>Unidad</th><th>Talla</th><th>Cantidad</th><th>Acciones</th></tr></thead>
+            <thead><tr><th>Código de barras</th><th>Referencia</th><th>Descripción</th><th>Talla</th><th>UM Compra</th><th>Cantidad</th><th>Zona</th><th>Acciones</th></tr></thead>
             <% } else { %>
             <thead><tr><th>Código</th><th>SKU</th><th>Referencia</th><th>Talla</th><th>Cantidad</th><th>Acciones</th></tr></thead>
             <% } %>
@@ -84,6 +82,15 @@
             <i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo inventario <%= esMateria ? 'de Materia Prima' : '' %>
           </button>
         </div>
+        <% if (esMateria) { %>
+        <div class="catalogo-mp">
+          <h3><i class="fa-solid fa-barcode" aria-hidden="true"></i> Catálogo de productos</h3>
+          <p id="catalogoEstado" role="status">Consultando el catálogo…</p>
+          <label for="catalogoArchivo">Importar o actualizar desde Excel (.xlsx)</label>
+          <input type="file" id="catalogoArchivo" accept=".xlsx" />
+          <p class="catalogo-nota">Columnas: Referencia, Código de barras, Desc. item, Talla y UM compra. Los códigos que ya existen se actualizan y los que no vienen en el archivo se conservan.</p>
+        </div>
+        <% } %>
         <div class="admin-grid">
           <div class="admin-col">
             <h3><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Zonas</h3>

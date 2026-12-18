@@ -56,6 +56,45 @@
 .select-ref { height: 34px; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; font-size: 13px; }
 .zona-fija { font-size: 12px; color: var(--text-2); white-space: nowrap; }
 
+/* ===========================
+   MATERIA PRIMA: producto leído y catálogo
+   =========================== */
+.producto-leido { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13px; }
+.producto-leido:empty { display: none; }
+.producto-leido.encontrado { background: #eef6ee; color: #1e4620; font-weight: 600; }
+.producto-leido.no-encontrado { background: #fff4d6; color: #6b4a00; }
+
+.campo-manual { text-transform: uppercase; border-color: #e0a800; }
+.campo-manual::placeholder, .input-producto::placeholder { text-transform: none; }
+.campo-manual[hidden] { display: none; }
+.input-producto {
+  width: 100%;
+  min-width: 140px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.input-producto:placeholder-shown { border-color: #e0a800; background: #fff8e1; }
+.input-producto:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(19,48,46,.12); }
+
+.catalogo-mp { padding: 20px 24px 0; font-size: 14px; }
+.catalogo-mp h3 { margin-bottom: 6px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.catalogo-mp label { display: block; margin: 12px 0 6px; font-weight: 600; }
+.catalogo-mp input { max-width: 100%; font: inherit; font-size: 13px; }
+.catalogo-nota { margin-top: 8px; font-size: 12px; color: var(--text-2); }
+
+/* Las reglas por número de columna de inventario.inicial.css son de otra tabla. */
+.tabla-materia td { font-family: inherit; font-size: 13px; letter-spacing: normal; }
+.tabla-materia td:nth-child(3) { min-width: 180px; }
+@media (max-width: 600px) {
+  body[data-modo=materia] .topbar { height: auto; min-height: 64px; flex-wrap: wrap; padding-block: 8px; }
+  body[data-modo=materia] .topbar::after { display: none; }
+}
+
 .estado-zona { font-size: 13px; color: var(--text-2); }
 .estado-zona:empty { display: none; }
 
