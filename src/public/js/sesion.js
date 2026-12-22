@@ -1,21 +1,4 @@
 /* Gian ADSO */
-function redirigir(elementId) {
-  const element = document.getElementById(elementId);
-  if (!element) return; // el menú viejo ya no existe en la vista migrada
-
-  if (element.tagName === 'SELECT') {
-    element.addEventListener("change", function() {
-      const selectedOption = element.options[element.selectedIndex].value;
-      if (selectedOption) {
-        window.location.href = selectedOption;
-      }
-    });
-  } else if (element.tagName === 'BUTTON') {
-    element.addEventListener("click", function() {
-      window.location.href = element.value;
-    });
-  }
-}
 
 
 async function cargarBodegas() {
@@ -87,11 +70,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const observaciones = document.getElementById("observaciones").value;
 
+  if (!UIForm.validar(formSesion)) return;
   if (!id_bodega || !nombre_usuario) {
-    toast("Todos los campos obligatorios deben estar completos.", "warning");
+    // La bodega viene de la sesión y el campo está bloqueado: el aviso dice qué hacer.
+    toast("No se encontró tu bodega o tu usuario. Cierra sesión y vuelve a entrar.", "warning");
     return;
   }
 
+  await UIForm.enviando("btnIniciarSesion", async () => {
   try {
     const result = await apiFetch("/product/inicio", {
       method: "POST",
@@ -124,12 +110,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   } catch (error) {
     console.error("Error al enviar datos:", error);
-    toast("Hubo un error al iniciar la sesión.", "error");
+    toast("No se pudo iniciar la sesión: " + (error.message || "error de conexión."), "error");
   }
+  }, "Iniciando…");
 });
 
 
-redirigir("consultas");
-redirigir("transferencia");
-redirigir("sesion");
 });

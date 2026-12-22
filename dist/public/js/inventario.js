@@ -150,14 +150,6 @@ async function cargarBodegas() {
 }
 
 function setupNavigation() {
-    ['adminUsuario', 'bodegas', 'historial', 'productos'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-            el.addEventListener('change', e => {
-                if (e.target.value) window.location.href = e.target.value;
-            });
-        }
-    });
 }
 
 /* ==========================

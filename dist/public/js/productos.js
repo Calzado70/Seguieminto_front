@@ -31,13 +31,6 @@ function avisar(mensaje, tipo) {
 }
 
 function configurarNavegacion() {
-  ["adminUsuario", "bodegas", "productos", "historial", "importarNav"].forEach((id) => {
-    const select = document.getElementById(id);
-    if (!select) return;
-    select.addEventListener("change", () => {
-      if (select.value) window.location.href = select.value;
-    });
-  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {

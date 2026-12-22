@@ -27,26 +27,26 @@
                 </button>
             </div>
             
-            <form id="filtro-fechas" class="filtro-form">
+            <form id="filtro-fechas" class="filtro-form" data-ui-form>
                 <div class="form-group">
-                    <label><i class="fas fa-warehouse"></i> Bodega:</label>
+                    <label for="id_bodega"><i class="fas fa-warehouse"></i> Bodega:</label>
                     <select id="id_bodega" class="modern-select">
                         <option value="">Cargando bodegas...</option>
                     </select>
                 </div>
                 
                 <div class="form-group">
-                    <label><i class="fas fa-barcode"></i> Código Inteligente:</label>
+                    <label for="codigo_inteligente"><i class="fas fa-barcode"></i> Código Inteligente:</label>
                     <input type="text" id="codigo_inteligente" placeholder="Ingrese código inteligente" class="modern-input">
                 </div>
                 
                 <div class="form-group">
-                    <label><i class="fas fa-calendar-start"></i> Fecha Inicio:</label>
+                    <label for="fecha_inicio"><i class="fas fa-calendar-day"></i> Fecha Inicio:</label>
                     <input type="date" id="fecha_inicio" class="modern-input">
                 </div>
                 
                 <div class="form-group">
-                    <label><i class="fas fa-calendar-end"></i> Fecha Fin:</label>
+                    <label for="fecha_fin"><i class="fas fa-calendar-check"></i> Fecha Fin:</label>
                     <input type="date" id="fecha_fin" class="modern-input">
                 </div>
                 
@@ -64,7 +64,7 @@
                 <div class="results-info">
                     <span id="total-registros" class="total-count">0 registros encontrados</span>
                     <div class="records-per-page">
-                        <label>Mostrar:</label>
+                        <label for="registros-pagina">Mostrar:</label>
                         <select id="registros-pagina" class="page-select">
                             <option value="10">10</option>
                             <option value="25">25</option>

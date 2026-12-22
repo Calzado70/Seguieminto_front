@@ -9,18 +9,18 @@
 <body>
     <div class="caja_segundaria">
         <div class="fondo"></div>
-        <form class="formulario" id="loginForm" action="/user/login" method="POST">
+        <form class="formulario" id="loginForm" action="/user/login" method="POST" data-ui-form>
             <h1>BIENVENIDO</h1>
-            <input type="text" placeholder="Ingrese su usuario" id="usuario" required>
+            <input type="text" placeholder="Ingrese su usuario" id="usuario" aria-label="Usuario" required maxlength="100" autocomplete="username">
             <div class="password-container">
-                <input type="password" placeholder="Ingrese su contraseña" id="contrasena" required>
+                <input type="password" placeholder="Ingrese su contraseña" id="contrasena" aria-label="Contraseña" required maxlength="72" autocomplete="current-password">
                 <span class="toggle-password" onclick="togglePassword()">
                     <img src="/img/cerrado.png" alt="Mostrar contraseña" id="toggle-icon">
                 </span>
             </div>
-            <button class="boton" type="submit">Ingresar</button>
+            <button class="boton" type="submit" id="btnIngresar">Ingresar</button>
         </form>
-        <div id="mensaje" class="mensaje"></div>
+        <div id="mensaje" class="mensaje" role="alert"></div>
     </div>
     <script src="/js/login.js"></script>
 </body>

@@ -27,6 +27,25 @@ function cargarDatosUsuario() {
     document.getElementById('nombre').value = nombre || '';
 }
 
+// Bodega actual del usuario: se deja seleccionada para no cambiarla sin querer.
+async function seleccionarBodegaActual() {
+    try {
+        const data = await apiFetch('/user/mostrar');
+        const usuario = (data.body || []).find(u => String(u.id_usuario) === String(usuarioActual.id_usuario));
+        if (!usuario) {
+            showToast('El usuario ya no existe.', 'error');
+            setTimeout(() => { window.location.href = '/usuario'; }, 1500);
+            return;
+        }
+        document.getElementById('nombre').value = usuario.nombre;
+        const opcion = Array.from(document.getElementById('bodega').options)
+            .find(o => o.textContent === usuario.nombre_bodega);
+        if (opcion) opcion.selected = true;
+    } catch (err) {
+        console.error(err);
+    }
+}
+
 // ===============================
 // CARGAR BODEGAS
 // ===============================
@@ -58,13 +77,11 @@ async function cargarBodegas() {
 // MODIFICAR USUARIO
 // ===============================
 async function modificarUsuario() {
-    const token = localStorage.getItem('token');
-    const btn = document.getElementById('guardar');
+    if (!UIForm.validar('userForm')) return;
+    await UIForm.enviando('guardar', guardarCambiosUsuario);
+}
 
-    const original = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = 'Guardando...';
-
+async function guardarCambiosUsuario() {
     try {
         const usuarioData = {
             id_usuario: usuarioActual.id_usuario,
@@ -83,17 +100,14 @@ async function modificarUsuario() {
             body: JSON.stringify(usuarioData)
         });
 
-        showToast('Usuario actualizado', 'success');
+        showToast('Usuario actualizado correctamente: ' + usuarioData.nombre + '.', 'success');
 
         setTimeout(() => {
             window.location.href = '/usuario';
         }, 1200);
 
     } catch (err) {
-        showToast(err.message, 'error');
-    } finally {
-        btn.disabled = false;
-        btn.innerHTML = original;
+        if (!UIForm.errorServidor(err.message, { 'contraseña': 'contrasena', 'bodega': 'bodega' })) showToast(err.message, 'error');
     }
 }
 
@@ -103,7 +117,11 @@ async function modificarUsuario() {
 
 function togglePassword() {
     const input = document.getElementById('contrasena');
-    input.type = input.type === 'password' ? 'text' : 'password';
+    const icono = document.getElementById('toggle-icon');
+    const mostrar = input.type === 'password';
+    input.type = mostrar ? 'text' : 'password';
+    icono.classList.toggle('fa-eye', !mostrar);
+    icono.classList.toggle('fa-eye-slash', mostrar);
 }
 
 function cancelarEdicion() {
@@ -116,17 +134,9 @@ function cancelarEdicion() {
 document.addEventListener('DOMContentLoaded', () => {
     verificarTokenAlCargar();
     cargarDatosUsuario();
-    cargarBodegas();
+    cargarBodegas().then(seleccionarBodegaActual);
 
-    document.getElementById('guardar').addEventListener('click', modificarUsuario);
+    document.getElementById('userForm').addEventListener('submit', (e) => { e.preventDefault(); modificarUsuario(); });
     document.getElementById('cancelar').addEventListener('click', cancelarEdicion);
 
-    ['adminUsuario', 'bodegas', 'historial', 'productos'].forEach(id => {
-        const select = document.getElementById(id);
-        if (select) {
-            select.addEventListener('change', function () {
-                if (this.value) window.location.href = this.value;
-            });
-        }
-    });
 });

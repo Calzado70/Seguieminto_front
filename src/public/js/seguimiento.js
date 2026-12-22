@@ -263,6 +263,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Evento del formulario
     document.getElementById('filtro-fechas').addEventListener('submit', e => {
         e.preventDefault();
+        const desde = document.getElementById('fecha_inicio').value;
+        const hasta = document.getElementById('fecha_fin').value;
+        if (!UIForm.validar('filtro-fechas', (campo) =>
+            campo.id === 'fecha_fin' && desde && hasta && hasta < desde
+                ? 'La fecha final no puede ser anterior a la inicial.' : null)) return;
         cargarMovimientos(
             document.getElementById('id_bodega').value || null,
             document.getElementById('fecha_inicio').value || null,
@@ -286,22 +291,9 @@ document.addEventListener('DOMContentLoaded', () => {
         actualizarInfoPagina();
     });
 
-    // Eventos para los selects del navbar
-    document.getElementById('adminUsuario')?.addEventListener('change', (e) => {
-        if (e.target.value) window.location.href = e.target.value;
-    });
     
-    document.getElementById('bodegas')?.addEventListener('change', (e) => {
-        if (e.target.value) window.location.href = e.target.value;
-    });
     
-    document.getElementById('historial')?.addEventListener('change', (e) => {
-        if (e.target.value) window.location.href = e.target.value;
-    });
     
-    document.getElementById('productos')?.addEventListener('change', (e) => {
-        if (e.target.value) window.location.href = e.target.value;
-    });
 });
 
 // Agregar estos estilos adicionales al CSS

@@ -28,6 +28,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <% } %>
 <link rel="stylesheet" href="/css/app.unified.css">
+<link rel="stylesheet" href="/css/formularios.css">
 <% if (typeof ui === 'undefined' || ui) { %>
 <%# Componentes comunes ui-: solo aplican a vistas que usan esas clases. %>
 <link rel="stylesheet" href="/css/ui.css">
@@ -48,6 +49,7 @@
 <% } %>
 <script src="/js/sku.js"></script>
 <script src="/js/toast.js"></script>
+<script src="/js/formularios.js"></script>
 <%# xlsx.js siempre: exportarXlsx() carga SheetJS del CDN bajo demanda,
     asÃ­ que basta con que el helper estÃ© disponible en las 6 vistas
     que exportan. Antes solo historial.ejs traÃ­a el CDN y las otras

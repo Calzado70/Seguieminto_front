@@ -4,16 +4,6 @@ let historialCompleto = [];
 let paginaActual = 1;
 const registrosPorPagina = 10;
 
-function redirigir(selectId) {
-    const selectElement = document.getElementById(selectId);
-    if (!selectElement) return;
-    selectElement.addEventListener('change', function() {
-        const selectedOption = selectElement.options[selectElement.selectedIndex].value;
-        if (selectedOption) {
-            window.location.href = selectedOption;
-        }
-    });
-}
 
 async function cargarHistorial() {
     const token = localStorage.getItem('token');
@@ -177,9 +167,4 @@ document.addEventListener('DOMContentLoaded', function() {
         exportarAExcel();
     });
 
-    redirigir('adminUsuario');
-    redirigir('bodegas');
-    redirigir('historial');
-    redirigir('productos');
-    redirigir('importarNav');
 });

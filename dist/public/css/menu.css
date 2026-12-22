@@ -65,6 +65,9 @@
 .ui-contenido--libre { padding: 0 !important; }
 .ui-contenido .main-content,
 .ui-contenido .app-content { margin-left: 0; max-width: none; min-height: 0; height: auto; }
+/* Logística, Consumo y Registrar producto: el contenido ya tiene el margen de
+   .ui-contenido; su margen propio de 20 px lo duplicaba. */
+.ui-contenido > .content-segundario { margin: 0; }
 /* Catálogo y productos: su encabezado trae otro logo; el menú ya lo muestra. */
 .ui-contenido .topbar .logo-container { display: none; }
 @media (max-width: 1023px) {

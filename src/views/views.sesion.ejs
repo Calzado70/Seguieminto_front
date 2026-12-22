@@ -16,7 +16,7 @@
             <p>Ingresa tus credenciales para acceder al sistema</p>
           </div>
 
-          <form id="formSesion" class="login-form">
+          <form id="formSesion" class="login-form" data-ui-form>
             <div class="form-group">
               <label for="id_bodega">
                 <i class="fas fa-warehouse"></i>
@@ -58,13 +58,14 @@
                 <textarea 
                   id="observaciones" 
                   rows="3" 
+                  maxlength="500"
                   class="form-input" 
                   placeholder="Agrega notas adicionales..."
                 ></textarea>
               </div>
             </div>
 
-            <button type="submit" class="submit-btn">
+            <button type="submit" class="submit-btn" id="btnIniciarSesion">
               <i class="fas fa-arrow-right-to-bracket"></i>
               <span>Iniciar Sesión</span>
             </button>

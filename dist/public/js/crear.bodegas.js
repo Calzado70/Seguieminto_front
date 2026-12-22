@@ -58,33 +58,16 @@ function setupEventListeners() {
         }
     });
 
-    redirigir('adminUsuario');
-    redirigir('bodegas');
-    redirigir('historial');
-    redirigir('catalogo');
-    redirigir('productos');
 
 }
 
-function redirigir(selectId) {
-    const selectElement = document.getElementById(selectId);
-    if (!selectElement) return;
-    selectElement.addEventListener('change', function() {
-        const selectedOption = selectElement.options[selectElement.selectedIndex].value;
-        if (selectedOption) {
-            window.location.href = selectedOption;
-        }
-    });
-}
 
 async function crearBodega() {
-    const btnAgregar = document.querySelector('#bodegaForm button[type="submit"]');
-    const originalText = btnAgregar.innerHTML;
-    
-    // Mostrar estado de carga
-    btnAgregar.disabled = true;
-    btnAgregar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creando...';
-    
+    if (!UIForm.validar('bodegaForm')) return;
+    await UIForm.enviando(document.querySelector('#bodegaForm button[type="submit"]'), guardarBodegaNueva, 'Creando…');
+}
+
+async function guardarBodegaNueva() {
     try {
         const token = localStorage.getItem('token');
         if (!token) {
@@ -114,8 +97,6 @@ async function crearBodega() {
             estado: 'ACTIVA'
         };
 
-        // Mostrar notificación de carga
-        showToast('Creando bodega...', 'info');
 
     const responseData = await apiFetch('/bode/crear', {
         method: 'POST',
@@ -130,7 +111,7 @@ async function crearBodega() {
         }
 
         // Éxito - mostrar feedback y limpiar formulario
-        showToast('Bodega creada exitosamente!', 'success');
+        showToast('Bodega creada correctamente: ' + nombre + '.', 'success');
         
         // Limpiar formulario
         document.getElementById('nombreBodega').value = '';
@@ -142,19 +123,9 @@ async function crearBodega() {
     } catch (error) {
         console.error('Error al crear bodega:', error);
         
-        // Mostrar error al usuario
-        showToast(error.message, 'error');
-        
-        // Resaltar campos con error
-        if (error.message.includes('nombre')) {
-            document.getElementById('nombreBodega').focus();
-        } else if (error.message.includes('capacidad')) {
-            document.getElementById('capacidadBodega').focus();
+        if (!UIForm.errorServidor(error.message, { 'nombre': 'nombreBodega', 'capacidad': 'capacidadBodega' })) {
+            showToast(error.message, 'error');
         }
-    } finally {
-        // Restaurar estado normal del botón
-        btnAgregar.disabled = false;
-        btnAgregar.innerHTML = originalText;
     }
 }
 
@@ -335,15 +306,6 @@ async function eliminarBodega(event) {
     }
 }
 
-function irAVistaAlertas() {
-    const token = localStorage.getItem('token');
-    if (!token) {
-        showToast('No hay sesión activa. Por favor, inicia sesión.', 'error');
-        window.location.href = '/';
-        return;
-    }
-    window.location.href = '/alerta';
-}
 
 
 async function cargarUsuarios() {

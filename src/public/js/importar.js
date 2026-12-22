@@ -135,13 +135,6 @@
   }
 
   function configurarNavegacion() {
-    ["adminUsuario", "bodegas", "historial", "productos", "importarNav"].forEach(function (id) {
-      var select = $(id);
-      if (!select) return;
-      select.addEventListener("change", function () {
-        if (select.value) window.location.href = select.value;
-      });
-    });
   }
 
   // -----------------------------------------------------------------------

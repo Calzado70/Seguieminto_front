@@ -37,11 +37,11 @@ async function cargarDatosBodega() {
 
 // Modificar bodega
 async function modificarBodega() {
-    const btnGuardar = document.getElementById('guardar');
-    const originalText = btnGuardar.innerHTML;
-    btnGuardar.disabled = true;
-    btnGuardar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+    if (!UIForm.validar('bodegaForm')) return;
+    await UIForm.enviando('guardar', guardarCambiosBodega);
+}
 
+async function guardarCambiosBodega() {
     try {
         const token = localStorage.getItem('token');
         if (!token) throw new Error('No hay sesión activa');
@@ -63,7 +63,6 @@ async function modificarBodega() {
             estado
         };
 
-        showToast('Actualizando bodega...', 'info');
 
         await apiFetch('/bode/modificar', {
             method: 'PUT',
@@ -73,32 +72,21 @@ async function modificarBodega() {
             body: JSON.stringify(bodegaData)
         });
 
-        showToast('Bodega modificada correctamente', 'success');
+        showToast('Bodega modificada correctamente: ' + nombre + '.', 'success');
         setTimeout(() => {
             window.location.href = '/crear_bodega';
         }, 1500);
 
     } catch (error) {
         console.error('Error en modificarBodega:', error);
-        showToast(`Error: ${error.message}`, 'error');
-    } finally {
-        btnGuardar.disabled = false;
-        btnGuardar.innerHTML = originalText;
+        if (!UIForm.errorServidor(error.message, { 'nombre': 'nombre', 'capacidad': 'capacidad' })) {
+            showToast(`Error: ${error.message}`, 'error');
+        }
     }
 }
 
 // Función para mostrar notificaciones toast
 
-// Redirigir a vista de alertas
-function irAVistaAlertas() {
-    const token = localStorage.getItem('token');
-    if (!token) {
-        showToast('No hay sesión activa. Por favor, inicia sesión.', 'error');
-        window.location.href = '/';
-        return;
-    }
-    window.location.href = '/alerta';
-}
 
 // Cancelar y volver
 function cancelarEdicion() {
@@ -111,23 +99,10 @@ document.addEventListener('DOMContentLoaded', () => {
     cargarDatosBodega();
     
     // Event listeners
-    document.getElementById('guardar').addEventListener('click', modificarBodega);
+    document.getElementById('bodegaForm').addEventListener('submit', (e) => { e.preventDefault(); modificarBodega(); });
     document.getElementById('cancelar').addEventListener('click', cancelarEdicion);
     
-    // Redirecciones
-    document.getElementById('adminUsuario')?.addEventListener('change', function() {
-        if (this.value) window.location.href = this.value;
-    });
     
-    document.getElementById('bodegas')?.addEventListener('change', function() {
-        if (this.value) window.location.href = this.value;
-    });
     
-    document.getElementById('historial')?.addEventListener('change', function() {
-        if (this.value) window.location.href = this.value;
-    });
     
-    document.getElementById('productos')?.addEventListener('change', function() {
-        if (this.value) window.location.href = this.value;
-    });
 });

@@ -361,17 +361,15 @@ function limpiar() {
   if (referencia) referencia.value = "";
   if (sku) sku.value = "";
   if (codigo_barras) codigo_barras.value = "";
+  UIForm.limpiar("formCatalogo");
 }
 
 async function guardar() {
-  const referencia = document.getElementById("referencia")?.value;
-  const sku = document.getElementById("sku")?.value;
-  const codigo_barras = document.getElementById("codigo_barras")?.value;
-
-  if (!referencia || !sku) {
-    mostrarToast("Referencia y SKU son campos requeridos", "error");
-    return;
-  }
+  // El servidor exige los tres campos: antes aquí el código de barras parecía opcional.
+  if (!UIForm.validar("formCatalogo")) return;
+  const referencia = document.getElementById("referencia").value.trim();
+  const sku = document.getElementById("sku").value.trim();
+  const codigo_barras = document.getElementById("codigo_barras").value.trim();
 
   let body = { referencia, sku, codigo_barras };
   let url = "/catalogo/crear";
@@ -383,20 +381,24 @@ async function guardar() {
     metodo = "PUT";
   }
 
+  await UIForm.enviando("btnGuardarCatalogo", async () => {
   try {
-    const data = await apiFetch(url, {
+    await apiFetch(url, {
       method: metodo,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
 
-    mostrarToast(data.message || "Guardado correctamente");
+    mostrarToast(editando ? "Producto " + sku + " actualizado en el catálogo." : "Producto " + sku + " agregado al catálogo.", "success");
     cerrarModal();
     await cargarCatalogo();
   } catch (error) {
     console.error("Error al guardar:", error);
-    mostrarToast("Error al guardar el producto", "error");
+    if (!UIForm.errorServidor(error.message, { "código": "codigo_barras", "sku": "sku", "referencia": "referencia" })) {
+      mostrarToast("Error al guardar el producto: " + error.message, "error");
+    }
   }
+  });
 }
 
 function editar(id) {

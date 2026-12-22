@@ -471,7 +471,7 @@
       }
       var celdas = [cod, celdaSku, celdaRefHtml];
       return "<tr" + clase + ' data-referencia="' + escapeHtml(f.referencia) + '"><td>' + celdas.join("</td><td>") +
-        "</td><td>" + escapeHtml(f.talla) + "</td><td><strong>" + Number(f.cantidad) + "</strong></td><td>" +
+        "</td><td>" + celdaTalla(f) + "</td><td><strong>" + Number(f.cantidad) + "</strong></td><td>" +
         botones(cod, sku, f.cantidad) + "</td></tr>";
     }).join("");
     pintando = false;
@@ -496,6 +496,33 @@
     return d;
   }
 
+  // Zonas TERMINADA: solo con el SKU 444 se escoge la talla. El servidor valida lo mismo.
+  var SKU_TALLA_LIBRE = "444", TALLA_LIBRE_MIN = 34, TALLA_LIBRE_MAX = 48;
+  function celdaTalla(f) {
+    if (!esTerminada() || f.sku !== SKU_TALLA_LIBRE) return escapeHtml(f.talla);
+    var tallas = [];
+    for (var t = TALLA_LIBRE_MIN; t <= TALLA_LIBRE_MAX; t++) tallas.push(String(t));
+    // Si el código trae otra talla (33), se muestra sin poder escogerla de nuevo.
+    var fuera = tallas.indexOf(f.talla) === -1
+      ? '<option value="" selected disabled>' + escapeHtml(f.talla) + "</option>" : "";
+    return '<select class="select-ref select-talla" data-codigo="' + escapeHtml(f.codigo) +
+      '" aria-label="Talla de ' + escapeHtml(f.codigo) + '">' + fuera + tallas.map(function (t) {
+        return '<option value="' + t + '"' + (t === f.talla ? " selected" : "") + ">" + t + "</option>";
+      }).join("") + "</select>";
+  }
+  async function guardarTalla(select) {
+    // Con lecturas sin enviar, el cambio podría llegar antes que ellas.
+    if (leerCola().length) { avisar("Espera a que se envíen las lecturas pendientes."); cargarLecturas(); return; }
+    var datos = datosActuales(select.dataset.codigo, SKU_TALLA_LIBRE);
+    datos.talla = select.value;
+    select.disabled = true;
+    try {
+      await api("/zonas/" + $("zonaSelect").value + "/lecturas/talla", cuerpo("PUT", datos));
+      mostrarToast("Talla de " + datos.codigo + " guardada: " + datos.talla + ".", "success");
+    } catch (e) { avisar(e); }
+    cargarLecturas(); // muestra lo que quedó guardado, también si falló
+  }
+
   // SKU editable en la fila (solo zonas TERMINADA).
   var pausasSku = new WeakMap();
   $("tablaProductos").addEventListener("input", function (ev) {
@@ -516,6 +543,7 @@
       return;
     }
     if (t.classList.contains("input-sku")) { ev.preventDefault(); guardarSku(t); }
+    if (t.classList.contains("select-talla")) return; // Enter abre la lista
     if (t.classList.contains("select-ref")) { ev.preventDefault(); guardarSku(t.closest("tr").querySelector(".input-sku")); }
   });
   $("tablaProductos").addEventListener("focusout", function (ev) {
@@ -524,6 +552,7 @@
   $("tablaProductos").addEventListener("change", function (ev) {
     var t = ev.target;
     if (t.classList.contains("select-um")) { guardarUnidad(t); return; }
+    if (t.classList.contains("select-talla")) { guardarTalla(t); return; }
     if (t.classList.contains("input-sku")) guardarSku(t);
     if (t.classList.contains("select-ref")) guardarSku(t.closest("tr").querySelector(".input-sku"));
   });

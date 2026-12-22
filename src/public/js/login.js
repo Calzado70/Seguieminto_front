@@ -2,10 +2,14 @@
 document.getElementById('loginForm').addEventListener('submit', async function (event) {
     event.preventDefault();
 
-    const usuario = document.getElementById('usuario').value;
-    const contrasena = document.getElementById('contrasena').value;
     const mensaje = document.getElementById('mensaje');
+    mensaje.classList.remove('visible', 'error', 'success');
+    if (!UIForm.validar(this)) return;
+    const usuario = document.getElementById('usuario').value.trim();
+    const contrasena = document.getElementById('contrasena').value;
 
+    // Un segundo Enter mientras responde el servidor no vuelve a enviar.
+    await UIForm.enviando('btnIngresar', async () => {
     try {
         const data = await apiFetch('/user/loginusuario', {
             method: 'POST',
@@ -64,6 +68,7 @@ document.getElementById('loginForm').addEventListener('submit', async function (
         mensaje.classList.remove('success');
         mensaje.classList.add('error', 'visible');
     }
+    }, 'Ingresando…');
 });
 
 function togglePassword() {

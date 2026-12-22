@@ -493,3 +493,9 @@ textarea.form-input + .input-icon-left {
     padding: 0.9rem;
   }
 }
+/* Fase 5: dentro del menú compartido la tarjeta vuelve a quedar centrada en
+   la pantalla (menu.css quitaba el alto mínimo a .main-content). */
+.ui-layout .ui-contenido .main-content { min-height: 100vh; }
+@media (max-width: 1023px) {
+  .ui-layout .ui-contenido .main-content { min-height: calc(100vh - 60px); }
+}

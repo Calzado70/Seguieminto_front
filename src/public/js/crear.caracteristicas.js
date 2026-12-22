@@ -1,19 +1,5 @@
 /* Gian ADSO */
-// ===== NAVEGACIÓN =====
-function redirigir(selectId) {
-  const selectElement = document.getElementById(selectId);
-  if (!selectElement) return;
-  selectElement.addEventListener("change", function () {
-    const selectedOption = selectElement.value;
-    if (selectedOption) {
-      window.location.href = selectedOption;
-    }
-  });
-}
 
-function irAVistaAlertas() {
-  window.location.href = "/alerta";
-}
 
 // ===== ESTADO DE SESIÓN =====// ===== VARIABLES GLOBALES =====
 let caracteristicaEditando = null;
@@ -25,13 +11,10 @@ document
   .addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const valor = document.getElementById("valorCaracteristica").value;
+    if (!UIForm.validar("caracteristicaForm")) return;
+    const valor = document.getElementById("valorCaracteristica").value.trim();
 
-    if (!valor || valor.trim() === "") {
-      showToast("El valor es obligatorio", "error");
-      return;
-    }
-
+    await UIForm.enviando(e.target.querySelector('button[type="submit"]'), async () => {
     try {
     const data = await apiFetch("/caracter/crear", {
       method: "POST",
@@ -45,12 +28,16 @@ document
     }
 
       document.getElementById("valorCaracteristica").value = "";
-      showToast("Característica creada correctamente", "success");
+      showToast("Característica " + valor.toUpperCase() + " creada correctamente", "success");
       cargarCaracteristicas();
     } catch (err) {
       console.error(err);
-      showToast("Error al crear característica", "error");
+      // Por ejemplo "Ya existe una característica con ese valor": va junto al campo.
+      if (!UIForm.errorServidor(err.message, { "valor": "valorCaracteristica", "característica": "valorCaracteristica" })) {
+        showToast("Error al crear característica: " + err.message, "error");
+      }
     }
+    });
   });
 
 // ===== LISTAR =====
@@ -129,20 +116,19 @@ function editarCaracteristica(id) {
   caracteristicaEditando = caracteristica;
   document.getElementById("editarValor").value = caracteristica.valor;
   document.getElementById("editarEstado").value = caracteristica.estado;
+  UIForm.limpiar("formEditarCaracteristica");
   document.getElementById("modalEditar").style.display = "flex";
+  document.getElementById("editarValor").focus();
 }
 
 async function guardarEdicion() {
   if (!caracteristicaEditando) return;
 
-  const valor = document.getElementById("editarValor").value;
+  if (!UIForm.validar("formEditarCaracteristica")) return;
+  const valor = document.getElementById("editarValor").value.trim();
   const estado = document.getElementById("editarEstado").value;
 
-  if (!valor || valor.trim() === "") {
-    showToast("El valor es obligatorio", "error");
-    return;
-  }
-
+  await UIForm.enviando("btnGuardarEdicion", async () => {
   try {
     const data = await apiFetch("/caracter/modificar", {
       method: "PUT",
@@ -160,12 +146,15 @@ async function guardarEdicion() {
     }
 
     cerrarModal();
-    showToast("Característica modificada correctamente", "success");
+    showToast("Característica " + valor.toUpperCase() + " modificada correctamente", "success");
     cargarCaracteristicas();
   } catch (err) {
     console.error(err);
-    showToast("Error al modificar característica", "error");
+    if (!UIForm.errorServidor(err.message, { "valor": "editarValor", "característica": "editarValor" })) {
+      showToast("Error al modificar característica: " + err.message, "error");
+    }
   }
+  });
 }
 
 function cerrarModal() {
@@ -209,8 +198,4 @@ async function eliminarCaracteristica(id) {
 document.addEventListener("DOMContentLoaded", () => {
   verificarTokenAlCargar();
   cargarCaracteristicas();
-  redirigir("adminUsuario");
-  redirigir("bodegas");
-  redirigir("productos");
-  redirigir("historial");
 });

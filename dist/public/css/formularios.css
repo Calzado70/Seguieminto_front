@@ -1,0 +1,59 @@
+/* Gian Carlos ADSO */
+/* Fase 4: campos obligatorios y errores junto al campo. Lo carga partials/head.ejs.
+   #b42318 sobre blanco: 6,5:1 (WCAG AA). */
+.ui-label-requerido::after {
+  content: " *";
+  color: #b42318;
+  font-weight: 700;
+}
+
+.ui-error-campo {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+}
+.ui-error-campo::before {
+  content: "\f06a"; /* círculo con ! de Font Awesome */
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+}
+
+input.ui-campo-invalido,
+select.ui-campo-invalido,
+textarea.ui-campo-invalido {
+  border-color: #b42318 !important;
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.15) !important;
+}
+
+/* Botón ocupado mientras guarda: se ve bloqueado, no apagado por error. */
+button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.ui-nota-obligatorios {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #4b5563;
+}
+.ui-nota-obligatorios span { color: #b42318; font-weight: 700; }
+
+/* Campana de alertas: ahora es un enlace, con área táctil de 44 px. */
+a.notification-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+/* Ingreso: la tarjeta es oscura; el rojo claro se lee (7,9:1 sobre #13302e). */
+.formulario .ui-error-campo { color: #ffb4ab; }
+.formulario input.ui-campo-invalido { border-color: #ffb4ab !important; }

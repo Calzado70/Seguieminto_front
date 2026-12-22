@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Asignar eventos
-    document.getElementById('btnGuardar').addEventListener('click', crearUsuario);
+    document.getElementById('userForm').addEventListener('submit', (e) => { e.preventDefault(); crearUsuario(); });
     document.getElementById('userSearch').addEventListener('input', filterUsers);
     
     // Cargar datos iniciales
@@ -25,25 +25,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 
-function redirigir(selectId) {
-    const selectElement = document.getElementById(selectId);
-    if (!selectElement) return;
-    selectElement.addEventListener('change', function() {
-        const selectedOption = selectElement.options[selectElement.selectedIndex].value;
-        if (selectedOption) {
-            window.location.href = selectedOption;
-        }
-    });
-}
+
+// Errores del servidor que se muestran junto al campo.
+const CAMPOS_USUARIO = { 'correo': 'correo', 'nombre': 'nombreUsuario', 'usuario con ese': 'nombreUsuario',
+    'contraseña': 'contrasena', 'bodega': 'bodega', 'rol': 'rol', 'estado': 'estado' };
 
 async function crearUsuario() {
-    const btnGuardar = document.getElementById('btnGuardar');
-    const originalText = btnGuardar.innerHTML;
-    
-    // Mostrar estado de carga
-    btnGuardar.disabled = true;
-    btnGuardar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creando...';
-    
+    const form = document.getElementById('userForm');
+    // El navegador acepta "x@y"; aquí se pide un dominio con punto, igual que el servidor.
+    const correoValido = (campo) => campo.id === 'correo' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(campo.value.trim())
+        ? 'Escribe un correo válido, por ejemplo usuario@empresa.com.' : null;
+    if (!UIForm.validar(form, correoValido)) return;
+    await UIForm.enviando('btnGuardar', guardarUsuarioNuevo, 'Creando…');
+}
+
+async function guardarUsuarioNuevo() {
     try {
         // Obtener valores del formulario
         const usuarioData = {
@@ -82,9 +78,6 @@ async function crearUsuario() {
             throw new Error('Sesión expirada. Por favor, inicie sesión nuevamente');
         }
 
-        // Mostrar carga mientras se hace la petición
-        showToast('Creando usuario...', 'info');
-
         // Enviar la solicitud al servidor
         const data = await apiFetch('/user/insertarusuario', {
             method: 'POST',
@@ -101,8 +94,7 @@ async function crearUsuario() {
             throw new Error(errorMsg);
         }
 
-        // Éxito - mostrar feedback y limpiar formulario
-        showToast('Usuario creado exitosamente!', 'success');
+        showToast('Usuario creado correctamente: ' + usuarioData.nombre + '.', 'success');
         
         // Limpiar formulario
         document.getElementById('nombreUsuario').value = '';
@@ -116,26 +108,9 @@ async function crearUsuario() {
         
     } catch (error) {
         console.error('Error en crearUsuario:', error);
-        
-        // Mostrar error al usuario
-        showToast(error.message, 'error');
-        
-        // Resaltar campos con error (opcional)
-        if (error.message.includes('nombre')) {
-            document.getElementById('nombreUsuario').focus();
-        } else if (error.message.includes('correo')) {
-            document.getElementById('correo').focus();
-        } else if (error.message.includes('contraseña')) {
-            document.getElementById('contrasena').focus();
-        } else if (error.message.includes('bodega')) {
-            document.getElementById('bodega').focus();
-        } else if (error.message.includes('rol')) {
-            document.getElementById('rol').focus();
-        }
-    } finally {
-        // Restaurar estado normal del botón
-        btnGuardar.disabled = false;
-        btnGuardar.innerHTML = originalText;
+        // Junto al campo si el mensaje dice cuál es; si no, como aviso general.
+        if (!UIForm.errorServidor(error.message, CAMPOS_USUARIO)) showToast(error.message, 'error');
+        else showToast('No se creó el usuario: revisa el campo marcado.', 'error');
     }
 }
 
@@ -303,27 +278,16 @@ async function eliminarUsuario(event) {
 }
 
 
-function irAVistaAlertas() {
-    const token = localStorage.getItem('token');
-    if (!token) {
-        toast('No hay sesión activa. Por favor, inicia sesión.', 'warning');
-        window.location.href = '/';
-        return;
-    }
-    window.location.href = '/alerta';
-}
 
 function togglePassword() {
     const passwordInput = document.getElementById('contrasena');
     const toggleIcon = document.getElementById('toggle-icon');
 
-    if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        toggleIcon.src = 'img/abierto.png';
-    } else {
-        passwordInput.type = 'password';
-        toggleIcon.src = 'img/cerrado.png';
-    }
+    // El icono es de Font Awesome: se cambia la clase, no una imagen.
+    const mostrar = passwordInput.type === 'password';
+    passwordInput.type = mostrar ? 'text' : 'password';
+    toggleIcon.classList.toggle('fa-eye', !mostrar);
+    toggleIcon.classList.toggle('fa-eye-slash', mostrar);
 }
 
 async function cargarBodegas() {
@@ -372,17 +336,9 @@ function filterUsers() {
 // Función para mostrar notificaciones toast
 
 // Event listeners
-redirigir('adminUsuario');
-redirigir('bodegas');
-redirigir('historial');
-redirigir('catalogo');
-redirigir('productos');
 
 
-document.addEventListener('DOMContentLoaded', cargarBodegas);
-
-// Load users when page loads
+// Bodegas y usuarios ya se cargan arriba: antes se pedían dos veces.
 document.addEventListener('DOMContentLoaded', () => {
     verificarTokenAlCargar();
-    cargarUsuarios();
 });

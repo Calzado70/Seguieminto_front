@@ -14,10 +14,7 @@
         <header class="content-header">
           <h1><i class="fas fa-cogs"></i> Gestión de Características</h1>
           <div class="header-actions">
-            <button class="notification-btn" onclick="irAVistaAlertas()">
-              <i class="fas fa-bell"></i>
-              <span class="notification-badge">1</span>
-            </button>
+            <a class="notification-btn" href="/alerta" title="Alertas" aria-label="Ver alertas"><i class="fas fa-bell" aria-hidden="true"></i></a>
           </div>
         </header>
 
@@ -28,7 +25,8 @@
               <i class="fas fa-plus-circle"></i> Crear Nueva Característica
             </h2>
 
-            <form id="caracteristicaForm" class="caracteristica-form">
+            <form id="caracteristicaForm" class="caracteristica-form" data-ui-form>
+              <p class="ui-nota-obligatorios">Los campos con <span>*</span> son obligatorios.</p>
               <div class="form-group">
                 <label for="valorCaracteristica">Valor de Característica</label>
                 <input
@@ -37,6 +35,7 @@
                   placeholder="Ej: 30P, 110P, 230P"
                   maxlength="10"
                   required
+                  autocomplete="off"
                 />
                 <small style="color: var(--text-tertiary); font-size: 0.8rem;">
                   Ejemplos: 30P, 40P, 110P, 230P
@@ -91,25 +90,25 @@
 
     <!-- Modal para editar -->
     <div id="modalEditar" class="modal" style="display: none;">
-      <div class="modal-content">
-        <span class="modal-close" onclick="cerrarModal()">&times;</span>
-        <h2><i class="fas fa-edit"></i> Editar Característica</h2>
+      <div class="modal-content" id="formEditarCaracteristica" role="dialog" aria-modal="true" aria-labelledby="tituloEditarCaracteristica">
+        <button type="button" class="modal-close" onclick="cerrarModal()" aria-label="Cerrar">&times;</button>
+        <h2 id="tituloEditarCaracteristica"><i class="fas fa-edit"></i> Editar Característica</h2>
         <div class="form-group" style="margin-top: 1.5rem;">
           <label for="editarValor">Valor</label>
-          <input type="text" id="editarValor" maxlength="10" />
+          <input type="text" id="editarValor" maxlength="10" required autocomplete="off" />
         </div>
         <div class="form-group" style="margin-top: 1rem;">
           <label for="editarEstado">Estado</label>
-          <select id="editarEstado">
+          <select id="editarEstado" required>
             <option value="ACTIVA">Activa</option>
             <option value="INACTIVA">Inactiva</option>
           </select>
         </div>
         <div class="form-actions" style="margin-top: 1.5rem;">
-          <button class="btn-primary" onclick="guardarEdicion()">
+          <button type="button" class="btn-primary" id="btnGuardarEdicion" onclick="guardarEdicion()">
             <i class="fas fa-save"></i> Guardar Cambios
           </button>
-          <button class="btn-secondary" style="margin-left: 0.5rem;" onclick="cerrarModal()">
+          <button type="button" class="btn-secondary" style="margin-left: 0.5rem;" onclick="cerrarModal()">
             <i class="fas fa-times"></i> Cancelar
           </button>
         </div>

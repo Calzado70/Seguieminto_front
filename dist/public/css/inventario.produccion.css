@@ -90,9 +90,11 @@
 /* Las reglas por número de columna de inventario.inicial.css son de otra tabla. */
 .tabla-materia td { font-family: inherit; font-size: 13px; letter-spacing: normal; }
 .tabla-materia td:nth-child(3) { min-width: 180px; }
+/* Celular con sesión de administrador: el enlace al validador y Cerrar sesión
+   bajan a otra línea en vez de salirse de la pantalla (Producción, Inicial y Materia). */
 @media (max-width: 600px) {
-  body[data-modo=materia] .topbar { height: auto; min-height: 64px; flex-wrap: wrap; padding-block: 8px; }
-  body[data-modo=materia] .topbar::after { display: none; }
+  .app > .topbar { height: auto; min-height: 64px; flex-wrap: wrap; padding-block: 8px; }
+  .app > .topbar::after { display: none; }
 }
 
 .estado-zona { font-size: 13px; color: var(--text-2); }
@@ -210,3 +212,6 @@
 @media (max-width: 600px) {
   .admin-grid { grid-template-columns: 1fr; }
 }
+
+/* Zonas TERMINADA con SKU 444: lista de tallas */
+.select-talla { min-width: 68px; }

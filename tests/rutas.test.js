@@ -184,7 +184,8 @@ test("los botones de trabajo que estaban en la barra se conservan", async () => 
   assert.match((await pedir("/logistica", "oper")).html, /id="verInventario"/);
   assert.match((await pedir("/consumo-terminada-completo", "oper")).html, /id="verInventario"/);
   assert.match((await pedir("/producto", "oper")).html, /id="cerrarSesion"/);
-  assert.match((await pedir("/usuario", "admin")).html, /irAVistaAlertas\(\)/);
+  // La campana sigue, ahora como enlace a /alerta.
+  assert.match((await pedir("/usuario", "admin")).html, /class="notification-btn" href="\/alerta"/);
 });
 
 test("el menú se puede ocultar y volver a mostrar en computador", async () => {
@@ -197,4 +198,33 @@ test("el menú se puede ocultar y volver a mostrar en computador", async () => {
     // La preferencia se aplica antes de pintar para que el menú no parpadee al cargar.
     assert.match(html, /ui_menu_oculto/, rol);
   }
+});
+
+// Fases 4 y 5: formularios y enlaces.
+test("formularios: toda vista carga la validación común y los guardados marcan obligatorios", async () => {
+  const { html } = await pedir("/usuario", "admin");
+  assert.match(html, /\/js\/formularios\.js/);
+  assert.match(html, /\/css\/formularios\.css/);
+  const fs = await import("node:fs");
+  const vistas = { "views.crear.usuario.ejs": "userForm", "views.modificar.usuarios.ejs": "userForm",
+    "views.crear.bodegas.ejs": "bodegaForm", "views.modificar.bodegas.ejs": "bodegaForm",
+    "views.caracteristicas.ejs": "caracteristicaForm", "views.sesion.ejs": "formSesion", "views.login.ejs": "loginForm" };
+  for (const [vista, id] of Object.entries(vistas)) {
+    const texto = fs.readFileSync(`src/views/${vista}`, "utf8");
+    assert.match(texto, new RegExp(`id="${id}"[^>]*data-ui-form`), vista);
+  }
+  // Capacidad de bodega: entera, como la columna INT de la base.
+  for (const v of ["views.crear.bodegas.ejs", "views.modificar.bodegas.ejs"]) {
+    assert.doesNotMatch(fs.readFileSync(`src/views/${v}`, "utf8"), /step="0\.01"/, v);
+  }
+});
+
+test("enlaces: la campana de alertas es un enlace real y sin número inventado", async () => {
+  const fs = await import("node:fs");
+  for (const v of fs.readdirSync("src/views").filter((f) => f.endsWith(".ejs"))) {
+    const texto = fs.readFileSync(`src/views/${v}`, "utf8");
+    assert.doesNotMatch(texto, /irAVistaAlertas|notification-badge">1</, v);
+  }
+  const { html } = await pedir("/modificar", "admin");
+  assert.match(html, /<a class="notification-btn" href="\/alerta"/);
 });

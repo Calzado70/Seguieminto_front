@@ -136,10 +136,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function manejarAgregarProducto() {
     const codigo = codigoProductoInput.value.trim();
+    // Antes "2,7" se guardaba como 2 sin avisar: ahora se pide un entero.
+    if (!UIForm.validar("cantidad")) return;
     const cantidad = parseInt(cantidadInput.value.trim()) || 1;
 
     if (!codigo) {
-      toast("Todos los campos son obligatorios.", "warning");
+      UIForm.error(codigoProductoInput, "Escanea o escribe el código del producto.");
+      codigoProductoInput.focus();
       return;
     }
 

@@ -116,45 +116,45 @@
 
     <!-- MODAL mejorado -->
     <div id="modal" class="modal">
-        <div class="modal-content">
+        <div class="modal-content" id="formCatalogo" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
             <div class="modal-header">
                 <h2 id="tituloModal">
                     <i class="fas fa-plus-circle"></i>
                     Nuevo producto
                 </h2>
-                <button class="modal-close" onclick="cerrarModal()">
+                <button type="button" class="modal-close" onclick="cerrarModal()" aria-label="Cerrar">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label>
+                    <label for="referencia">
                         <i class="fas fa-hashtag"></i>
-                        Referencia *
+                        Referencia
                     </label>
-                    <input id="referencia" class="input-modal" placeholder="Ingrese la referencia" maxlength="100">
+                    <input id="referencia" class="input-modal" placeholder="Ingrese la referencia" maxlength="150" required autocomplete="off">
                 </div>
                 <div class="form-group">
-                    <label>
+                    <label for="sku">
                         <i class="fas fa-barcode"></i>
-                        SKU *
+                        SKU
                     </label>
-                    <input id="sku" class="input-modal" placeholder="Ingrese el SKU" maxlength="50">
+                    <input id="sku" class="input-modal" placeholder="Ingrese el SKU" maxlength="100" required autocomplete="off">
                 </div>
                 <div class="form-group">
-                    <label>
+                    <label for="codigo_barras">
                         <i class="fas fa-qrcode"></i>
                         Código de barras
                     </label>
-                    <input id="codigo_barras" class="input-modal" placeholder="Ingrese el código de barras" maxlength="50">
+                    <input id="codigo_barras" class="input-modal" placeholder="Ingrese el código de barras" maxlength="50" required autocomplete="off">
                 </div>
             </div>
             <div class="modal-buttons">
-                <button onclick="guardar()" class="btn-primary">
+                <button type="button" onclick="guardar()" class="btn-primary" id="btnGuardarCatalogo">
                     <i class="fas fa-save"></i>
                     Guardar
                 </button>
-                <button onclick="cerrarModal()" class="btn-secondary">
+                <button type="button" onclick="cerrarModal()" class="btn-secondary">
                     <i class="fas fa-times"></i>
                     Cancelar
                 </button>

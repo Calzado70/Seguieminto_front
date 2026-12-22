@@ -14,10 +14,7 @@
         <header class="content-header">
           <h1><i class="fas fa-warehouse"></i> Gestión de Bodegas</h1>
           <div class="header-actions">
-            <button class="notification-btn" onclick="irAVistaAlertas()">
-              <i class="fas fa-bell"></i>
-              <span class="notification-badge">1</span>
-            </button>
+            <a class="notification-btn" href="/alerta" title="Alertas" aria-label="Ver alertas"><i class="fas fa-bell" aria-hidden="true"></i></a>
           </div>
         </header>
 
@@ -28,7 +25,8 @@
               <i class="fas fa-plus-circle"></i> Crear Nueva Bodega
             </h2>
 
-            <form id="bodegaForm" class="bodega-form">
+            <form id="bodegaForm" class="bodega-form" data-ui-form>
+              <p class="ui-nota-obligatorios">Los campos con <span>*</span> son obligatorios.</p>
               <div class="form-group">
                 <label for="nombreBodega">Nombre de Bodega</label>
                 <input
@@ -36,6 +34,9 @@
                   id="nombreBodega"
                   placeholder="Ej: Bodega Principal"
                   required
+                  minlength="3"
+                  maxlength="100"
+                  autocomplete="off"
                 />
               </div>
 
@@ -46,7 +47,9 @@
                   id="capacidadBodega"
                   placeholder="Ej: 500"
                   min="1"
-                  step="0.01"
+                  max="2147483647"
+                  step="1"
+                  inputmode="numeric"
                   required
                 />
               </div>

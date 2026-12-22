@@ -49,13 +49,6 @@
   }
 
   function configurarNavegacion() {
-    ["adminUsuario", "bodegas", "historial", "productos"].forEach(function (id) {
-      var el = $(id);
-      if (!el) return;
-      el.addEventListener("change", function () {
-        if (el.value) window.location.href = el.value;
-      });
-    });
   }
 
   // -----------------------------------------------------------------------

@@ -113,6 +113,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('buscarProducto').addEventListener('click', buscarProducto);
-    document.getElementById('consumirBoton').addEventListener('click', consumirTerminadaCompleto);
+    // Bloqueado mientras guarda: un doble clic descontaba el inventario dos veces.
+    document.getElementById('consumirBoton').addEventListener('click', () => {
+        if (!UIForm.validar('cantidadConsumo')) return;
+        UIForm.enviando('consumirBoton', consumirTerminadaCompleto, 'Consumiendo…');
+    });
     document.getElementById('verInventario').addEventListener('click', irAInventario);
 });

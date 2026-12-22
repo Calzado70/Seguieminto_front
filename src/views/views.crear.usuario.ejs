@@ -15,10 +15,7 @@
             <header class="content-header">
                 <h1><i class="fas fa-users-cog"></i> Gestión de Usuarios</h1>
                 <div class="header-actions">
-                    <button class="notification-btn" onclick="irAVistaAlertas()">
-                        <i class="fas fa-bell"></i>
-                        <span class="notification-badge">1</span>
-                    </button>
+                    <a class="notification-btn" href="/alerta" title="Alertas" aria-label="Ver alertas"><i class="fas fa-bell" aria-hidden="true"></i></a>
                 </div>
             </header>
 
@@ -27,17 +24,18 @@
                 <section class="form-section card">
                     <h2 class="section-title"><i class="fas fa-user-plus"></i> Crear Nuevo Usuario</h2>
                     
-                    <form id="userForm" class="user-form">
+                    <form id="userForm" class="user-form" data-ui-form>
+                        <p class="ui-nota-obligatorios">Los campos con <span>*</span> son obligatorios.</p>
                         <div class="form-group">
                             <label for="nombreUsuario">Nombre de usuario</label>
-                            <input type="text" id="nombreUsuario" placeholder="Ej: juan.perez" required>
+                            <input type="text" id="nombreUsuario" placeholder="Ej: juan.perez" required minlength="3" maxlength="100" autocomplete="off">
                         </div>
                         
                         <div class="form-group">
                             <label for="contrasena">Contraseña</label>
                             <div class="password-input-container">
-                                <input type="password" id="contrasena" placeholder="Mínimo 6 caracteres" required>
-                                <button type="button" class="toggle-password" onclick="togglePassword()">
+                                <input type="password" id="contrasena" placeholder="Mínimo 6 caracteres" required minlength="6" maxlength="72" autocomplete="new-password">
+                                <button type="button" class="toggle-password" onclick="togglePassword()" aria-label="Mostrar u ocultar la contraseña">
                                     <i class="fas fa-eye" id="toggle-icon"></i>
                                 </button>
                             </div>
@@ -45,7 +43,7 @@
                         
                         <div class="form-group">
                             <label for="correo">Correo electrónico</label>
-                            <input type="email" id="correo" placeholder="Ej: usuario@empresa.com" required>
+                            <input type="email" id="correo" placeholder="Ej: usuario@empresa.com" required maxlength="150">
                         </div>
                         
                         <div class="form-group">
@@ -77,7 +75,7 @@
                         </div>
                         
                         <div class="form-actions">
-                            <button type="button" class="btn-primary" id="btnGuardar">
+                            <button type="submit" class="btn-primary" id="btnGuardar">
                                 <i class="fas fa-save"></i> Guardar Usuario
                             </button>
                         </div>
