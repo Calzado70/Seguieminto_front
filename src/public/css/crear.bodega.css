@@ -861,3 +861,12 @@ body {
     white-space: nowrap;
   }
 }
+
+/* Permisos actuales del usuario escogido */
+.permisos-resumen { margin: 1rem 0; color: var(--text-secondary); font-weight: 600; }
+.permiso-casilla { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; }
+.permiso-casilla:has(input:disabled) { cursor: default; }
+#tablaPermisosBodegas input[type="checkbox"]:disabled { cursor: default; opacity: .5; }
+.permiso-estado { font-size: .85rem; color: #5b6472; }
+.permiso-estado.tiene { color: #1e6b3a; font-weight: 600; }
+.permiso-estado.cambia { color: #8a5a00; font-weight: 600; }

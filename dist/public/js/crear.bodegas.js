@@ -286,17 +286,14 @@ async function eliminarBodega(event) {
     }
 
     try {
-        const data = await apiFetch('/bode/eliminar', {
+        // apiFetch lanza si el servidor responde error: si llega aquí, se eliminó.
+        await apiFetch('/bode/eliminar', {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({ id_bodega: idBodega })
         });
-
-        if (!data.success) {
-            throw new Error(data.message || 'No se pudo eliminar la bodega');
-        }
 
         showToast('Bodega eliminada correctamente', 'success');
         await cargarBodegas();
@@ -356,94 +353,129 @@ async function cargarUsuarios() {
 
 }
 
-function cargarTablaPermisos() {
+// ---------- Permisos de bodegas ----------
+// Permisos guardados del usuario escogido (ids como texto). null: sin usuario,
+// cargando o falló la consulta; así no se puede guardar sobre datos que no se ven.
+let permisosActuales = null;
+let consultaPermisos = 0;
 
+function cargarTablaPermisos() {
     const tbody = document.getElementById('tablaPermisosBodegas');
     tbody.innerHTML = '';
 
     allBodegas.forEach(bodega => {
-
         const row = document.createElement('tr');
-
         row.innerHTML = `
-            <td>${bodega.nombre}</td>
+            <td></td>
             <td>
-                <input type="checkbox" class="permisoBodega" value="${bodega.id_bodega}">
+                <label class="permiso-casilla">
+                    <input type="checkbox" class="permisoBodega">
+                    <span class="permiso-estado"></span>
+                </label>
             </td>
         `;
-
+        row.cells[0].textContent = bodega.nombre;
+        const casilla = row.querySelector('.permisoBodega');
+        casilla.value = bodega.id_bodega;
+        casilla.setAttribute('aria-label', `Permiso en ${bodega.nombre}`);
         tbody.appendChild(row);
-
     });
 
+    return cargarPermisosUsuario();
+}
+
+/** Marca las bodegas que ya tiene el usuario escogido. */
+async function cargarPermisosUsuario() {
+    const turno = ++consultaPermisos;
+    const idUsuario = document.getElementById('usuarioSelect').value;
+    permisosActuales = null;
+    pintarPermisos(idUsuario ? 'Cargando permisos…' : 'Escoge un usuario para ver sus permisos.');
+    if (!idUsuario) return;
+
+    try {
+        const respuesta = await apiFetch(`/bode/bodegas-usuario/${encodeURIComponent(idUsuario)}`);
+        if (turno !== consultaPermisos) return; // ya se escogió otro usuario
+        permisosActuales = new Set(respuesta.data.map(b => String(b.id_bodega)));
+        const n = permisosActuales.size;
+        pintarPermisos(n === 0 ? 'Este usuario no tiene permisos en ninguna bodega.'
+            : `Este usuario tiene permiso en ${n} ${n === 1 ? 'bodega' : 'bodegas'}.`);
+    } catch (error) {
+        if (turno !== consultaPermisos) return;
+        console.error('Error al consultar permisos:', error);
+        pintarPermisos('No se pudieron consultar los permisos. Vuelve a escoger el usuario.');
+        showToast(`Error: ${error.message}`, 'error');
+    }
+}
+
+function pintarPermisos(resumen) {
+    document.getElementById('permisosResumen').textContent = resumen;
+    document.getElementById('btnGuardarPermisos').disabled = !permisosActuales;
+    document.querySelectorAll('.permisoBodega').forEach(casilla => {
+        casilla.disabled = !permisosActuales;
+        casilla.checked = Boolean(permisosActuales && permisosActuales.has(casilla.value));
+        pintarEstadoPermiso(casilla);
+    });
+}
+
+// Texto junto a la casilla: lo guardado y lo que cambiará al guardar.
+function pintarEstadoPermiso(casilla) {
+    const estado = casilla.closest('tr').querySelector('.permiso-estado');
+    const tenia = Boolean(permisosActuales && permisosActuales.has(casilla.value));
+    const cambia = Boolean(permisosActuales) && tenia !== casilla.checked;
+    estado.className = 'permiso-estado' + (cambia ? ' cambia' : tenia ? ' tiene' : '');
+    estado.textContent = !permisosActuales ? '' : cambia ? (casilla.checked ? 'Se agregará' : 'Se quitará')
+        : tenia ? 'Con permiso' : 'Sin permiso';
 }
 
 async function guardarPermisosBodega() {
-
-    const usuarioId = document.getElementById('usuarioSelect').value;
-
-    if (!usuarioId) {
-
+    const selectUsuario = document.getElementById('usuarioSelect');
+    const idUsuario = selectUsuario.value;
+    if (!idUsuario) {
         showToast('Seleccione un usuario', 'error');
         return;
-
     }
+    if (!permisosActuales) return;
 
-    const checkboxes = document.querySelectorAll('.permisoBodega:checked');
-
-    const bodegas = [];
-
-    checkboxes.forEach(cb => {
-
-        bodegas.push(cb.value);
-
-    });
-
-    if (bodegas.length === 0) {
-
-        showToast('Seleccione al menos una bodega', 'error');
+    const casillas = [...document.querySelectorAll('.permisoBodega')];
+    const agregar = casillas.filter(c => c.checked && !permisosActuales.has(c.value));
+    const quitar = casillas.filter(c => !c.checked && permisosActuales.has(c.value));
+    if (!agregar.length && !quitar.length) {
+        showToast('No hay cambios para guardar.', 'info');
         return;
-
     }
 
-    const token = localStorage.getItem('token');
+    const nombreUsuario = selectUsuario.selectedOptions[0].textContent;
+    if (quitar.length) {
+        const nombres = quitar.map(c => c.closest('tr').cells[0].textContent).join(', ');
+        const confirmado = await trostConfirmar(
+            `¿Quitar a ${nombreUsuario} el permiso en: ${nombres}?`,
+            { titulo: 'Quitar permisos', textoConfirmar: 'Quitar', peligro: true }
+        );
+        if (!confirmado) return;
+    }
 
-    try {
-
-        const data = await apiFetch('/bode/asignar', {
-
-            method: 'POST',
-
-            headers: {
-
-                'Content-Type': 'application/json'
-
-            },
-
-            body: JSON.stringify({
-
-                id_usuario: usuarioId,
-                bodegas: bodegas
-
-            })
-
+    await UIForm.enviando('btnGuardarPermisos', async () => {
+        selectUsuario.disabled = true;
+        const enviar = (ruta, metodo, datos) => apiFetch(ruta, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_usuario: idUsuario, ...datos })
         });
-
-        if (data.success) {
-
-            showToast('Permisos guardados correctamente', 'success');
-
-        } else {
-
-            throw new Error(data.message);
-
+        try {
+            if (agregar.length) await enviar('/bode/asignar', 'POST', { bodegas: agregar.map(c => c.value) });
+            for (const c of quitar) await enviar('/bode/eliminar-permiso', 'DELETE', { id_bodega: c.value });
+            showToast(`Permisos de ${nombreUsuario} guardados correctamente.`, 'success');
+        } catch (error) {
+            console.error('Error al guardar permisos:', error);
+            showToast(`Error al guardar permisos: ${error.message}`, 'error');
+        } finally {
+            selectUsuario.disabled = false;
         }
-
-    } catch (error) {
-
-        console.error(error);
-        showToast('Error al guardar permisos', 'error');
-
-    }
-
+    }, 'Guardando…');
+    // Muestra lo que quedó guardado de verdad, también si algo falló.
+    await cargarPermisosUsuario();
 }
+
+document.getElementById('tablaPermisosBodegas').addEventListener('change', (e) => {
+    if (e.target.classList.contains('permisoBodega')) pintarEstadoPermiso(e.target);
+});

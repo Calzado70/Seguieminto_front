@@ -277,7 +277,8 @@
         toast.appendChild(cerrar);
         region.appendChild(toast);
 
-        var timer = setTimeout(quitar, DURACION);
+        // Un mensaje largo necesita más tiempo para leerse (hasta 12 s).
+        var timer = setTimeout(quitar, Math.min(12000, Math.max(DURACION, texto.textContent.length * 70)));
 
         toast.addEventListener("mouseenter", function () {
             clearTimeout(timer);

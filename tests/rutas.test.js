@@ -228,3 +228,23 @@ test("enlaces: la campana de alertas es un enlace real y sin número inventado",
   const { html } = await pedir("/modificar", "admin");
   assert.match(html, /<a class="notification-btn" href="\/alerta"/);
 });
+
+test("bodegas: eliminar se confía del estado HTTP, no de un campo success que el servidor no envía", async () => {
+  const fs = await import("node:fs");
+  const vm = await import("node:vm");
+  const codigo = fs.readFileSync("src/public/js/crear.bodegas.js", "utf8");
+  const fuente = codigo.match(/async function eliminarBodega[\s\S]*?\n\}\r?\n/)[0];
+  const correr = async (apiFetch) => {
+    const avisos = [];
+    let recargas = 0;
+    const ctx = { apiFetch, console: { error() {} }, window: { location: {} }, localStorage: { getItem: () => "t" },
+      trostConfirmar: async () => true, showToast: (m, tipo) => avisos.push([m, tipo]), cargarBodegas: async () => { recargas++; } };
+    vm.runInNewContext(`${fuente}; this.fn = eliminarBodega;`, ctx);
+    await ctx.fn({ currentTarget: { getAttribute: () => "3" } });
+    return { avisos, recargas };
+  };
+  const bien = await correr(async () => ({ error: false, status: 201, body: "Bodega eliminada correctamente" }));
+  assert.deepEqual(bien, { avisos: [["Bodega eliminada correctamente", "success"]], recargas: 1 });
+  const mal = await correr(async () => { throw new Error("No se pudo eliminar la bodega"); });
+  assert.deepEqual(mal, { avisos: [["Error: No se pudo eliminar la bodega", "error"]], recargas: 0 });
+});

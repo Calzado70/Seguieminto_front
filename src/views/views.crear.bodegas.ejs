@@ -125,6 +125,7 @@
       <option value="">Seleccione un usuario</option>
     </select>
   </div>
+  <p class="permisos-resumen" id="permisosResumen" role="status">Escoge un usuario para ver sus permisos.</p>
 
   <div class="table-responsive">
     <table class="bodegas-table ui-tarjetas">
@@ -141,7 +142,7 @@
   </div>
 
   <div class="form-actions">
-    <button class="btn-primary" onclick="guardarPermisosBodega()">
+    <button type="button" class="btn-primary" id="btnGuardarPermisos" onclick="guardarPermisosBodega()" disabled>
       <i class="fas fa-save"></i> Guardar Permisos
     </button>
   </div>
