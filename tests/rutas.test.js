@@ -248,3 +248,10 @@ test("bodegas: eliminar se confía del estado HTTP, no de un campo success que e
   const mal = await correr(async () => { throw new Error("No se pudo eliminar la bodega"); });
   assert.deepEqual(mal, { avisos: [["Error: No se pudo eliminar la bodega", "error"]], recargas: 0 });
 });
+
+test("Transferencias: el tipo de movimiento lo fija el sistema y la devolución nace oculta", async () => {
+  const { html } = await pedir("/supervisor", "oper");
+  assert.match(html, /<select class="form-control" id="tipoMovimientoSelect" disabled/);
+  assert.match(html, /id="devolucion-container" hidden/);
+  assert.match(html, /id="motivoDevolucion"/);
+});

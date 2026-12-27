@@ -176,7 +176,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="id_bodega"><i class="fas fa-map-marker-alt"></i> Bodega Destino o Consumo</label>
+                            <label for="id_bodega"><i class="fas fa-map-marker-alt"></i> <span id="etiquetaBodega">Bodega Destino o Consumo</span></label>
                             <div class="select-with-icon">
                                 <i class="fas fa-arrow-right"></i>
                                 <select id="id_bodega" required class="form-control">
@@ -190,12 +190,27 @@
                                 Movimiento</label>
                             <div class="select-with-icon">
                                 <i class="fas fa-directions"></i>
-                                <select class="form-control" id="tipoMovimientoSelect">
+                                <select class="form-control" id="tipoMovimientoSelect" disabled
+                                    aria-describedby="tipoMovimientoAyuda">
                                     <option value="">Seleccione tipo</option>
                                     <option value="ENTRADA" class="entrada">ENTRADA</option>
                                     <option value="PROCESO" class="Proceso">PROCESO</option>
                                     <option value="COMPLETO" class="Completo">COMPLETO</option>
                                 </select>
+                            </div>
+                            <small class="help-text" id="tipoMovimientoAyuda">Lo define el sistema según tu bodega.</small>
+                        </div>
+
+                        <!-- Solo lo ve la bodega que puede devolver (Corte Guarnecido) -->
+                        <div class="form-group full-width" id="devolucion-container" hidden>
+                            <label class="devolucion-opcion" for="esDevolucion">
+                                <input type="checkbox" id="esDevolucion" />
+                                <span>Devolver producto por defecto encontrado en la inspección</span>
+                            </label>
+                            <div id="motivo-container" hidden>
+                                <label for="motivoDevolucion">Defecto encontrado <span aria-hidden="true">*</span></label>
+                                <input type="text" class="form-control" id="motivoDevolucion" maxlength="300"
+                                    placeholder="Ej.: costura abierta en la capellada" autocomplete="off" />
                             </div>
                         </div>
 
@@ -216,7 +231,7 @@
                         <div class="form-actions">
                             <button class="btn btn-success btn-transfer" id="mover-productos" type="button">
                                 <i class="fas fa-paper-plane"></i>
-                                <span>Realizar Transferencia</span>
+                                <span id="textoMover">Realizar Transferencia</span>
                             </button>
 
                             <div class="form-actions-row">

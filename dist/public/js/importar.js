@@ -36,7 +36,7 @@
         bodega_origen: "Bodega origen",
         bodega_destino: "Bodega destino",
         cantidad: 10,
-        tipo_movimiento: "ENTRADA",
+        tipo_movimiento: "PROCESO",
         observaciones: "",
       },
     ],
@@ -49,7 +49,7 @@
     productos: "Columnas: codigo, caracteristica. El código debe ser único.",
     saldos: "Columnas: codigo, bodega, cantidad, motivo (opcional). La cantidad es el saldo final de esa bodega.",
     transferencias:
-      "Columnas: codigo, bodega_origen, bodega_destino, cantidad, tipo_movimiento (ENTRADA/PROCESO/COMPLETO), observaciones (opcional).",
+      "Columnas: codigo, bodega_origen, bodega_destino, cantidad, tipo_movimiento (PROCESO o COMPLETO según las bodegas; ENTRADA solo para devolver), observaciones (en una devolución, el defecto).",
     consumos:
       'Columnas: codigo, destino (logistica o terminada), cantidad, observaciones (opcional).',
   };

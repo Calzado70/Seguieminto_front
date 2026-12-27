@@ -560,6 +560,27 @@ select.form-control {
     color: var(--muted-2);
 }
 
+/* Devolución por defecto (solo Corte Guarnecido) */
+.form-group[hidden],
+#motivo-container[hidden] {
+    display: none;
+}
+
+.devolucion-opcion {
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.devolucion-opcion input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+
+#motivo-container label {
+    margin-bottom: 0.45rem;
+}
+
 /* Botones del formulario */
 .form-actions {
     grid-column: 1 / -1;

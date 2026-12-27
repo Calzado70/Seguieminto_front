@@ -38,16 +38,51 @@ function esBodegaTerminada(idBodega) {
   return [6, 24, 25].includes(Number(idBodega));
 }
 
-async function resolverProductoTerminada(codigo) {
+async function resolverProductoTerminada(codigo, idBodegaConsumo) {
   try {
     const data = await apiFetch(
-      `/product/consumo-terminada-proceso?codigo_barras=${encodeURIComponent(codigo)}`,
+      `/product/consumo-terminada-proceso?codigo_barras=${encodeURIComponent(codigo)}&id_bodega_consumo=${idBodegaConsumo}`,
     );
     return data.body;
   } catch (err) {
     console.error("Error resolviendo producto terminada:", err);
     return null;
   }
+}
+
+/* =========================
+   QUÉ PUEDE HACER LA BODEGA
+   Lo dice el backend (GET /product/flujo): si transfiere o consume, el tipo
+   de movimiento, las bodegas con permiso y si puede devolver.
+========================= */
+const MOTIVO_MINIMO = 5;
+let flujo = null;
+
+function esDevolucion() {
+  return Boolean(flujo?.devuelve && document.getElementById("esDevolucion")?.checked);
+}
+
+function consumeDeOtra() {
+  return flujo?.accion === "CONSUME" && !esDevolucion();
+}
+
+function pintarFlujo() {
+  const devuelve = esDevolucion();
+  const consume = consumeDeOtra();
+  const activo = Boolean(flujo?.accion);
+
+  document.getElementById("tipoMovimientoSelect").value = devuelve ? "ENTRADA" : flujo?.tipo || "";
+  document.getElementById("devolucion-container").hidden = !flujo?.devuelve;
+  document.getElementById("motivo-container").hidden = !devuelve;
+  document.getElementById("etiquetaBodega").textContent = devuelve
+    ? "Devolver a"
+    : consume ? "Consumir de" : "Transferir a";
+  document.getElementById("textoMover").textContent = consume
+    ? "Realizar Consumo"
+    : "Realizar Transferencia";
+  document.getElementById("tipoMovimientoAyuda").textContent = activo
+    ? "Lo define el sistema según tu bodega."
+    : "Tu bodega no tiene movimientos configurados.";
 }
 
 /* =========================
@@ -189,17 +224,8 @@ function restaurarListaDesdeLocalStorage() {
 
 function restaurarDatosFormulario() {
   const bodegaGuardada = localStorage.getItem("bodega_destino_id");
-  const tipoMovimientoGuardado = localStorage.getItem(
-    "tipo_movimiento_guardado",
-  );
-
   if (bodegaGuardada) {
     document.getElementById("id_bodega").value = bodegaGuardada;
-  }
-
-  if (tipoMovimientoGuardado) {
-    document.getElementById("tipoMovimientoSelect").value =
-      tipoMovimientoGuardado;
   }
 }
 
@@ -248,39 +274,32 @@ function cargarDatosUsuario() {
 }
 
 async function cargarBodegasUsuario() {
+  const selectBodega = document.getElementById("id_bodega");
+
   try {
-    const token = localStorage.getItem("token");
-
-    const payload = JSON.parse(atob(token.split(".")[1]));
-    const idUsuario = payload.id_usuario;
-
-    const result = await apiFetch(`/bode/bodegas-usuario/${idUsuario}`);
-
-    const selectBodega = document.getElementById("id_bodega");
-
-    if (!selectBodega) {
-      console.error("No se encontró el select id_bodega");
-      return;
-    }
-
-    selectBodega.innerHTML = `<option value="">Seleccione bodega destino</option>`;
-
-    if (!result.success) {
-      console.error("Error en respuesta API");
-      return;
-    }
-
-    result.data.forEach((bodega) => {
-      const option = document.createElement("option");
-
-      option.value = bodega.id_bodega;
-      option.textContent = bodega.nombre;
-
-      selectBodega.appendChild(option);
-    });
+    flujo = (await apiFetch("/product/flujo")).body;
   } catch (error) {
     console.error("Error cargando bodegas:", error);
+    mostrarNotificacion("No se pudieron cargar tus bodegas. Recarga la página.", "error");
+    return;
   }
+
+  // La bodega vigente es la del servidor: pudo cambiar después de iniciar sesión.
+  localStorage.setItem("bodega", flujo.id_bodega);
+  localStorage.setItem("nombre_bodega", flujo.nombre_bodega);
+  cargarDatosUsuario();
+  configurarColumnaSku();
+  gestionarCampoCaracteristicas();
+
+  selectBodega.replaceChildren(new Option("Seleccione bodega", ""));
+  flujo.bodegas.forEach((b) => selectBodega.appendChild(new Option(b.nombre, b.id_bodega)));
+  if (flujo.bodegas.length === 1) {
+    selectBodega.value = flujo.bodegas[0].id_bodega;
+  } else {
+    restaurarDatosFormulario();
+    if (selectBodega.selectedIndex < 0) selectBodega.value = "";
+  }
+  pintarFlujo();
 }
 
 /* =========================
@@ -367,12 +386,12 @@ async function agregarProducto(codigo) {
   }
 
   if (idBodegaOrigen === 25) {
-    const resuelto = await resolverProductoTerminada(codigo);
+    const resuelto = await resolverProductoTerminada(codigo, bodegaDestinoSelect.value);
     if (resuelto && resuelto.codigo_producto) {
       codigoResuelto = resuelto.codigo_producto;
 
       if (resuelto.stock_disponible <= 0) {
-        mostrarNotificacion("Sin stock en Terminada Proceso", "error");
+        mostrarNotificacion(`Sin stock en ${bodegaDestino}`, "error");
         return;
       }
     }
@@ -414,7 +433,10 @@ async function agregarProducto(codigo) {
     return;
   }
 
-  const clave = `${codigoResuelto}_${bodegaDestinoSelect.value}_${caracteristicas}`;
+  // Una devolución va en su propia fila, con su defecto.
+  const devolucion = esDevolucion();
+  const motivo = devolucion ? document.getElementById("motivoDevolucion").value.trim() : "";
+  const clave = `${codigoResuelto}_${bodegaDestinoSelect.value}_${caracteristicas}${devolucion ? `_DEV_${motivo.replace(/[^\p{L}\p{N}]+/gu, "-")}` : ""}`;
 
   if (productos[clave]) {
     productos[clave].cantidad = normalizarCantidad(
@@ -432,6 +454,8 @@ async function agregarProducto(codigo) {
       bodegaOrigen,
       bodegaDestino,
       tipoMovimiento,
+      devolucion,
+      motivo,
       caracteristicas,
       fecha,
       cantidad,
@@ -457,13 +481,23 @@ function validarDatosAntesAgregar() {
   const bodegaDestino = document.getElementById("id_bodega").value;
   const tipoMovimiento = document.getElementById("tipoMovimientoSelect").value;
 
-  if (!bodegaDestino) {
-    mostrarNotificacion("Seleccione una bodega destino", "warning");
+  if (!tipoMovimiento) {
+    mostrarNotificacion("Tu bodega no tiene movimientos configurados", "warning");
     return false;
   }
 
-  if (!tipoMovimiento) {
-    mostrarNotificacion("Seleccione un tipo de movimiento", "warning");
+  if (!bodegaDestino) {
+    mostrarNotificacion("Seleccione una bodega", "warning");
+    return false;
+  }
+
+  const motivo = document.getElementById("motivoDevolucion");
+  if (esDevolucion() && motivo.value.trim().length < MOTIVO_MINIMO) {
+    mostrarNotificacion(
+      `Escribe el defecto encontrado en la inspección (mínimo ${MOTIVO_MINIMO} caracteres)`,
+      "warning",
+    );
+    motivo.focus();
     return false;
   }
 
@@ -478,20 +512,10 @@ async function validarStockDisponible(codigo, cantidad) {
   const bodegaActual = document.getElementById("bodegaActual")?.value || "";
   const bodegaDestinoSelect = document.getElementById("id_bodega");
   const bodegaDestino = bodegaDestinoSelect.selectedOptions[0]?.text || "";
-  const tipoMovimiento =
-    document.getElementById("tipoMovimientoSelect")?.value || "";
 
-  let bodegaAConsultar = bodegaActual;
-
-  // Consumo inverso (el SP descuenta del DESTINO y suma al origen)
-  // para estas bodegas con tipo COMPLETO/PROCESO
-  const bodegasConsumoInverso = [23, 2, 21, 6];
-  if (
-    bodegasConsumoInverso.includes(idBodegaOrigen) &&
-    ["COMPLETO", "PROCESO"].includes(tipoMovimiento)
-  ) {
-    bodegaAConsultar = bodegaDestino;
-  }
+  // Al consumir, el producto sale de la otra bodega; al transferir o devolver,
+  // de la propia.
+  const bodegaAConsultar = consumeDeOtra() ? bodegaDestino : bodegaActual;
 
   try {
     const data = await apiFetch(
@@ -559,7 +583,7 @@ function crearFilaProducto(clave, producto) {
         <td class="col-sku"><span class="badge ${skuDesconocido ? "badge-sku-na" : "badge-sku"}">${escapeHtml(sku)}</span></td>
         <td><span class="badge badge-primary">${escapeHtml(producto.talla)}</span></td>
         <td class="col-descripcion-sku" title="${escapeHtml(descripcionSku)}">${escapeHtml(descripcionSku)}</td>
-        <td><span class="movement-type">${escapeHtml(producto.tipoMovimiento)}</span></td>
+        <td><span class="movement-type"${producto.devolucion ? ` title="${escapeHtml(producto.motivo)}"` : ""}>${escapeHtml(producto.devolucion ? "DEVOLUCIÓN" : producto.tipoMovimiento)}</span></td>
         <td>${escapeHtml(producto.caracteristicas)}</td>
         <td>${escapeHtml(producto.fecha)}</td>
 
@@ -695,7 +719,6 @@ async function transferirProductosInterno() {
     id_bodega_origen: +localStorage.getItem("bodega"),
     id_bodega_destino: +document.getElementById("id_bodega").value,
     id_usuario: +localStorage.getItem("id_usuario"),
-    tipo_movimiento: document.getElementById("tipoMovimientoSelect").value,
     observaciones: document.getElementById("observaciones").value || "",
   };
 
@@ -713,38 +736,7 @@ async function transferirProductosInterno() {
 
     try {
 
-      // Terminada Completo (25): consumo de Terminada Proceso (6) uno por uno
-      if (payload.id_bodega_origen === 25) {
-        const dataConsumo = await apiFetch(
-          "/product/consumo-terminada-proceso",
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              codigo_producto: codigo,
-              cantidad: producto.cantidad,
-              id_usuario: payload.id_usuario,
-              observaciones: payload.observaciones,
-            }),
-          },
-        ).catch((error) => error.cuerpo || { error: error.message });
-
-        if (dataConsumo.error) {
-          document.getElementById("mensajeErrorStock").textContent =
-            dataConsumo.error;
-          document.getElementById("modalErrorStock").style.display = "flex";
-          transferenciasFallidas++;
-          continue;
-        }
-
-        transferenciasExitosas++;
-        continue;
-      }
-
       if (esBodegaTerminada(payload.id_bodega_origen) && caracteristicas?.trim()) {
-        const tipoMovimiento = payload.id_bodega_origen === 25 ? "COMPLETO" : "PROCESO";
         const dataFinalizar = await apiFetch(
           "/product/finalizar-terminada",
           {
@@ -760,7 +752,7 @@ async function transferirProductosInterno() {
               id_bodega_destino:
                 producto.idBodegaDestino || payload.id_bodega_destino,
               id_usuario: payload.id_usuario,
-              tipo_movimiento: tipoMovimiento,
+              tipo_movimiento: producto.tipoMovimiento,
             }),
           },
         ).catch((error) => error.cuerpo || { error: error.message });
@@ -787,6 +779,9 @@ async function transferirProductosInterno() {
         },
         body: JSON.stringify({
           ...payload,
+          tipo_movimiento: producto.tipoMovimiento,
+          devolucion: Boolean(producto.devolucion),
+          observaciones: producto.devolucion ? producto.motivo : payload.observaciones,
           id_bodega_destino: producto.idBodegaDestino,
           codigo_producto: codigo,
           cantidad: producto.cantidad,
@@ -1033,7 +1028,6 @@ function mostrarNotificacion(mensaje, tipo = "info") {
 ========================= */
 function configurarEventos() {
   const selectBodega = document.getElementById("id_bodega");
-  const selectTipo = document.getElementById("tipoMovimientoSelect");
 
   if (selectBodega) {
     selectBodega.addEventListener("change", function () {
@@ -1050,25 +1044,16 @@ function configurarEventos() {
     });
   }
 
-  if (selectTipo) {
-    selectTipo.addEventListener("change", function () {
-      const tipo = this.value;
-
-      localStorage.setItem("tipo_movimiento_guardado", tipo);
-    });
-  }
+  document.getElementById("esDevolucion").addEventListener("change", () => {
+    pintarFlujo();
+    if (esDevolucion()) document.getElementById("motivoDevolucion").focus();
+  });
 
   // Select de bodega destino
   document.getElementById("id_bodega").addEventListener("change", (e) => {
     localStorage.setItem("bodega_destino_id", e.target.value);
     gestionarCampoCaracteristicas();
   });
-
-  document
-    .getElementById("tipoMovimientoSelect")
-    .addEventListener("change", (e) => {
-      localStorage.setItem("tipo_movimiento_guardado", e.target.value);
-    });
 
   // Botón de transferencia
   document

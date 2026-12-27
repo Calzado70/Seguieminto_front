@@ -5,10 +5,14 @@
   var $ = function (id) { return document.getElementById(id); };
   var LARGO_AUTOMATICO = 13;
   // Los dos últimos dígitos del código son la talla. El servidor valida lo mismo.
-  var MENSAJE_TALLA = "El código de barras no contiene una talla válida. Solo se permiten tallas entre 33 y 48.";
+  // Van de 33 a 48; en la zona Terceros, desde la 6 (el código termina en 06).
+  function tallaMinima() {
+    var z = zonaActual();
+    return z && z.tipo !== "TERMINADA" && /\bterceros?\b/i.test(z.nombre) ? 6 : 33;
+  }
   function tallaValida(codigo) {
     var t = codigo.slice(-2);
-    return codigo.length > 2 && /^\d{2}$/.test(t) && Number(t) >= 33 && Number(t) <= 48;
+    return codigo.length > 2 && /^\d{2}$/.test(t) && Number(t) >= tallaMinima() && Number(t) <= 48;
   }
   // Se puede contar sin iniciar sesión. Con sesión de administrador se ven más opciones.
   var payload = leerPayloadToken() || {};
@@ -235,7 +239,11 @@
       .find(function (x) { return !$(x[0]).value; });
     if (faltan) { avisar("Selecciona " + faltan[1]); return; }
     if (materia) { verProducto(); escanearMateria(codigo); return; }
-    if (!tallaValida(codigo)) { avisar(MENSAJE_TALLA); $("codigoInput").select(); return; }
+    if (!tallaValida(codigo)) {
+      avisar("El código de barras no contiene una talla válida. Solo se permiten tallas entre " + tallaMinima() + " y 48.");
+      $("codigoInput").select();
+      return;
+    }
     var texto = $("cantidadInput").value.trim().replace(",", ".") || "1";
     var cantidad = Number(texto);
     if (!(cantidad > 0) || !Number.isInteger(cantidad * 2)) { avisar("Cantidad inválida: usa enteros o ,5"); return; }
