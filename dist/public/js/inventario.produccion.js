@@ -151,6 +151,7 @@
     return catalogo[llave];
   }
 
+  var PENDIENTE_SKU = "Pendiente de SKU";
   function celdaRef(input) { return input.closest("tr").querySelector(".ref-celda"); }
   function pintarRef(input, clase, texto) {
     var celda = celdaRef(input);
@@ -165,7 +166,7 @@
     var anterior = input.dataset.anterior;
     if (!sku || sku === anterior) {
       var tr = input.closest("tr");
-      pintarRef(input, anterior ? "" : "pendiente", anterior ? tr.dataset.referencia : "Escribe el SKU");
+      pintarRef(input, anterior ? "" : "pendiente", anterior ? tr.dataset.referencia : PENDIENTE_SKU);
       return null;
     }
     var r = consultarSku(sku, input.dataset.codigo);
@@ -193,7 +194,7 @@
     return r;
   }
 
-  // Guarda el SKU en el mismo registro: la cantidad se conserva.
+  // Guarda el SKU de esa fila. El servidor la suma con la que ya tenga ese código y SKU.
   // Enter y "change" pueden llegar juntos: solo corre uno a la vez.
   async function guardarSku(input) {
     if (!input || input.dataset.enviando) return;
@@ -210,7 +211,7 @@
     var r = await verReferencia(input);
     if (!r) return false;
     if (r.error) { avisar(r.error.status === 404 ? "No se encontró el producto con SKU " + sku + "." : r.error); input.focus(); return false; }
-    var datos = datosActuales(input.dataset.codigo, anterior);
+    var datos = datosActuales(input.dataset.codigo, anterior, input.dataset.id);
     delete datos.sku;
     datos.sku_anterior = anterior;
     datos.sku = sku;
@@ -247,8 +248,8 @@
     var texto = $("cantidadInput").value.trim().replace(",", ".") || "1";
     var cantidad = Number(texto);
     if (!(cantidad > 0) || !Number.isInteger(cantidad * 2)) { avisar("Cantidad inválida: usa enteros o ,5"); return; }
-    // En TERMINADA no se envía SKU: el servidor suma al registro que ya tiene
-    // ese código, o crea uno pendiente que se completa en la tabla.
+    // En TERMINADA no se envía SKU: cada lectura queda en su propia fila,
+    // pendiente hasta que se le escriba el SKU en la tabla.
     var cola = leerCola();
     cola.push({ zona: $("zonaSelect").value, textoZona: $("zonaSelect").selectedOptions[0].text,
       textoPareja: $("parejaSelect").selectedOptions[0].text, datos: {
@@ -434,9 +435,11 @@
   }
 
   // ---------- Tabla ----------
-  function botones(cod, sku, cantidad) {
-    return '<button data-editar="' + cod + '" data-sku="' + sku + '" data-cantidad="' + Number(cantidad) + '" aria-label="Editar ' + cod + '">✏️</button>' +
-      '<button data-borrar="' + cod + '" data-sku="' + sku + '" aria-label="Eliminar ' + cod + '">🗑️</button>';
+  // `id` solo viene en las filas de TERMINADA sin SKU: dice cuál lectura es.
+  function botones(cod, sku, cantidad, id) {
+    var fila = '" data-sku="' + sku + '" data-id="' + (Number(id) || "");
+    return '<button data-editar="' + cod + fila + '" data-cantidad="' + Number(cantidad) + '" aria-label="Editar ' + cod + '">✏️</button>' +
+      '<button data-borrar="' + cod + fila + '" aria-label="Eliminar ' + cod + '">🗑️</button>';
   }
   var pintando = false;
   async function cargarLecturas() {
@@ -455,11 +458,12 @@
       catch (e) { if (mio === turno) avisar(e); return; }
     }
     if (mio !== turno) return; // llegó tarde: ya se cambió de zona
-    $("totalProductos").textContent = filas.length;
+    // En TERMINADA el mismo código puede tener varias filas sin SKU: cuenta una vez.
+    $("totalProductos").textContent = new Set(filas.map(function (f) { return f.codigo + "|" + f.sku; })).size;
     // Si alguien está escribiendo un SKU, no se le borra al recargar la tabla.
     var activo = document.activeElement;
     var escribiendo = activo && (activo.classList.contains("input-sku") || activo.classList.contains("input-producto")) && !activo.dataset.enviando
-      ? { codigo: activo.dataset.codigo, anterior: activo.dataset.anterior, campo: activo.dataset.campo, valor: activo.value,
+      ? { codigo: activo.dataset.codigo, id: activo.dataset.id, anterior: activo.dataset.anterior, campo: activo.dataset.campo, valor: activo.value,
         desde: activo.selectionStart, hasta: activo.selectionEnd } : null;
     var terminada = esTerminada();
     pintando = true; // quitar el campo activo no cuenta como salir de él
@@ -468,9 +472,9 @@
       var celdaSku = sku, celdaRefHtml = escapeHtml(f.referencia), clase = "";
       if (terminada) {
         celdaSku = '<input type="text" class="input-sku" autocomplete="off" placeholder="Escribe el SKU" value="' + sku +
-          '" data-codigo="' + cod + '" data-anterior="' + sku + '" aria-label="SKU de ' + cod + '" />';
+          '" data-codigo="' + cod + '" data-anterior="' + sku + '" data-id="' + (Number(f.id) || "") + '" aria-label="SKU de ' + cod + '" />';
         celdaRefHtml = '<span class="ref-celda' + (f.sku ? "" : " pendiente") + '">' +
-          (f.sku ? escapeHtml(f.referencia) : "Escribe el SKU") + "</span>";
+          (f.sku ? escapeHtml(f.referencia) : PENDIENTE_SKU) + "</span>";
         if (!f.sku) clase = ' class="fila-pendiente"';
       }
       if (materia) {
@@ -480,13 +484,13 @@
       var celdas = [cod, celdaSku, celdaRefHtml];
       return "<tr" + clase + ' data-referencia="' + escapeHtml(f.referencia) + '"><td>' + celdas.join("</td><td>") +
         "</td><td>" + celdaTalla(f) + "</td><td><strong>" + Number(f.cantidad) + "</strong></td><td>" +
-        botones(cod, sku, f.cantidad) + "</td></tr>";
+        botones(cod, sku, f.cantidad, f.id) + "</td></tr>";
     }).join("");
     pintando = false;
     if (escribiendo) {
       var mismo = Array.prototype.find.call($("tablaProductos").querySelectorAll(".input-sku, .input-producto"), function (x) {
         return x.dataset.codigo === escribiendo.codigo && x.dataset.campo === escribiendo.campo &&
-          (x.dataset.campo || x.dataset.anterior === escribiendo.anterior);
+          (x.dataset.campo || (x.dataset.anterior === escribiendo.anterior && x.dataset.id === escribiendo.id));
       });
       if (mismo) {
         mismo.value = escribiendo.valor;
@@ -498,9 +502,11 @@
   }
 
   // En zonas TERMINADA el producto es código + SKU: el SKU identifica la fila.
-  function datosActuales(codigo, sku) {
+  // Sin SKU puede haber varias filas del mismo código: las distingue `id`.
+  function datosActuales(codigo, sku, id) {
     var d = { uuid: uuid(), id_pareja: Number($("parejaSelect").value), conteo: Number($("conteoSelect").value), codigo: codigo };
     if (esTerminada()) d.sku = sku;
+    if (esTerminada() && !sku && id) d.id_lectura = Number(id);
     return d;
   }
 
@@ -572,13 +578,13 @@
     if (leerCola().length) { avisar("Espera a que se envíen las lecturas pendientes."); return; }
     try {
       if (b.dataset.editar) {
-        var datos = datosActuales(b.dataset.editar, b.dataset.sku);
+        var datos = datosActuales(b.dataset.editar, b.dataset.sku, b.dataset.id);
         var n = prompt("Nueva cantidad:", b.dataset.cantidad);
         if (n === null) return;
         datos.cantidad_total = n;
         await api("/zonas/" + zona + "/lecturas", cuerpo("PUT", datos));
       } else {
-        var d = datosActuales(b.dataset.borrar, b.dataset.sku);
+        var d = datosActuales(b.dataset.borrar, b.dataset.sku, b.dataset.id);
         if (!confirm("¿Estás seguro de que deseas eliminar este registro? Esta acción no se puede deshacer.\n\nCódigo " +
           d.codigo + (d.sku ? " · SKU " + d.sku : ""))) return;
         await api("/zonas/" + zona + "/lecturas", cuerpo("DELETE", d));
