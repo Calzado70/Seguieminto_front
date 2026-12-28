@@ -255,3 +255,14 @@ test("Transferencias: el tipo de movimiento lo fija el sistema y la devolución 
   assert.match(html, /id="devolucion-container" hidden/);
   assert.match(html, /id="motivoDevolucion"/);
 });
+
+// Sin auth.js las peticiones salen sin token y el backend responde 401.
+test("toda página del menú carga auth.js antes de sus propios scripts", async () => {
+  const { RUTAS_ADMIN, RUTAS_AUTENTICADAS } = await import("../src/config/permisos.js");
+  for (const ruta of [...RUTAS_ADMIN, ...RUTAS_AUTENTICADAS]) {
+    const { status, html } = await pedir(ruta, "admin");
+    assert.equal(status, 200, ruta);
+    const auth = html.indexOf('src="/js/auth.js"');
+    assert.ok(auth > html.indexOf('src="/js/api.js"') && auth > 0, `${ruta} no carga auth.js`);
+  }
+});
